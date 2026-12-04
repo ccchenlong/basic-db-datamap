@@ -836,20 +836,24 @@ body{font-size:15px}
 /* v14 流程去副文案 + 治理成果重排 */
 .govflow .fst{font-size:15px}
 .govsum{display:flex;flex-direction:column}
-.govsum .glist{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
-.govsum .gitem{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #EDF3FA}
-.govsum .gitem:last-child{border-bottom:0}
-.govsum .gitem .gl{font-size:12.5px;color:#5F7791}
-.govsum .gitem .gv{font-size:22px;font-weight:700;color:#0F4C9E;line-height:1.1}
+.govsum .gmetrics{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;padding:2px 10px}
+.govsum .gm{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:0 16px;border-left:1px solid #EDF3FA}
+.govsum .gm:first-child{border-left:0}
+.govsum .gm .gl{font-size:12px;color:#7C8EA6;white-space:nowrap}
+.govsum .gm .gv{font-size:34px;font-weight:700;color:#0F4C9E;line-height:1;white-space:nowrap}
+.govsum .gm .gv em{font-style:normal;font-size:11.5px;font-weight:500;color:#6E8299;margin-left:3px}
 .govsum .gitem .gv em{font-style:normal;font-size:11.5px;font-weight:500;color:#6E8299;margin-left:3px}
 .govsum-metrics{flex:1;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:6px 16px;padding:0 18px}
 .govsum .gs{padding:4px 0}
 .govsum .gl{font-size:12px}
 .govsum .gv{font-size:24px}
-.govsum .gquality{flex:none;padding:7px 18px 9px;border-top:1px solid #F1F6FD}
-.gq-top{font-size:13px}
-.gq-bar{height:6px}
-.gq-note{font-size:11.5px;margin-top:5px}
+.govsum .gquality{flex:none;padding:12px 20px 14px;border-top:1px solid #F1F6FD}
+.gq-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:#5F7791}
+.gq-top .gql{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.gq-top b{font-size:21px;font-weight:700;color:#0F4C9E;letter-spacing:-.3px}
+.gq-top .gqn{font-size:11.5px;color:#8C9EB3;white-space:nowrap}
+.gq-bar{height:8px;border-radius:4px;background:#EDF3FB;overflow:hidden;margin-top:9px}
+.gq-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1677FF 0%,#4C9CFF 100%)}
 
 .drawer-mask{position:fixed;inset:0;background:rgba(15,40,70,.22);opacity:0;pointer-events:none;transition:.2s;z-index:90}
 .drawer-mask.on{opacity:1;pointer-events:auto}
@@ -2028,16 +2032,16 @@ function renderGovern(L){
     /* 治理成果汇总（左） */
     + '<div class="card govsum">'
     +   '<div class="card-h">' + icon('layers') + '治理成果汇总</div>'
-    +   '<div class="glist">'
-    +     '<div class="gitem"><span class="gl">治理子表</span><span class="gv num">' + subs.length + '<em>张</em></span></div>'
-    +     '<div class="gitem"><span class="gl">标准化字段</span><span class="gv num">' + subFields + '<em>项</em></span></div>'
-    +     '<div class="gitem"><span class="gl">多源比对来源</span><span class="gv num">' + g.multi + '<em>个部门</em></span></div>'
-    +     '<div class="gitem"><span class="gl">清理冗余无效</span><span class="gv num">' + g.clean + '<em>万条</em></span></div>'
+    +   '<div class="gmetrics">'
+    +     '<div class="gm"><span class="gl">治理子表</span><span class="gv num">' + subs.length + '<em>张</em></span></div>'
+    +     '<div class="gm"><span class="gl">标准化字段</span><span class="gv num">' + subFields + '<em>项</em></span></div>'
+    +     '<div class="gm"><span class="gl">多源比对来源</span><span class="gv num">' + g.multi + '<em>个部门</em></span></div>'
+    +     '<div class="gm"><span class="gl">清理冗余无效</span><span class="gv num">' + g.clean + '<em>万条</em></span></div>'
     +   '</div>'
     +   '<div class="gquality">'
-    +     '<div class="gq-top"><span>规则执行通过率</span><b class="num">' + passRate + '%</b></div>'
+    +     '<div class="gq-top"><span class="gql">规则执行通过率<b class="num">' + passRate + '%</b></span>'
+    +       '<span class="gqn">通过 ' + passCount + ' 条 · 异常 ' + (govCache.rules.length - passCount) + ' 条 · 共 ' + govCache.rules.length + ' 条</span></div>'
     +     '<div class="gq-bar"><i style="width:' + passRate + '%"></i></div>'
-    +     '<div class="gq-note">通过 ' + passCount + ' 条 · 异常 ' + (govCache.rules.length - passCount) + ' 条</div>'
     +   '</div>'
     + '</div>'
 
