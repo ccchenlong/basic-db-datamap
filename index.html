@@ -821,83 +821,6 @@ body{font-size:15px}
 .pager{font-size:13px}
 .pager button{font-size:13px;min-width:32px;height:32px}
 
-/* v13 资源页 2×2、治理页左右分栏、去提示小字 */
-#metricRow .ovband{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:0 24px}
-#metricRow .ov-item{padding:0 20px;border-right:1px solid #E7F0FA;min-width:0}
-#metricRow .ov-item:last-child{border-right:0}
-.rgrid2{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
-.apilist .card-b{padding:0 18px 2px;display:block}
-.api-table{height:100%;width:100%;table-layout:fixed}
-.api-table.few{height:auto}
-.api-table th{font-size:13px;padding:9px 8px;text-align:left}
-.api-table td{padding:9px 8px;font-size:14.5px;vertical-align:middle}
-.api-table th:nth-child(1),.api-table td:nth-child(1){width:42%}
-.api-table th:nth-child(2),.api-table td:nth-child(2){width:24%}
-.api-table th:nth-child(3),.api-table td:nth-child(3){width:17%}
-.api-table th:nth-child(4),.api-table td:nth-child(4){width:17%}
-.api-table th:nth-child(3),.api-table td:nth-child(3),
-.api-table th:nth-child(4),.api-table td:nth-child(4){text-align:right}
-.api-table td.nm{font-size:14.5px;font-weight:600;color:#22406A;white-space:normal;line-height:1.4;overflow:hidden}
-.api-table td.unit{color:#5F7791;font-size:14px}
-.daysum .dstat{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:2px 18px 8px}
-.dstat .sl{display:block;font-size:12.5px;color:#7C8EA6}
-.dstat .sv{display:block;margin-top:2px;font-size:26px;font-weight:700;color:#0F4C9E;line-height:1.15}
-.dstat .sv em{font-style:normal;font-size:11.5px;font-weight:500;color:#6E8299;margin-left:3px}
-.ranklist{flex:1;display:flex;flex-direction:column;gap:6px;padding:2px 18px 14px;min-height:0}
-.rankrow{flex:1;display:grid;grid-template-columns:20px minmax(0,1fr) 1.15fr 62px;align-items:center;gap:9px}
-.rankrow .rk{width:18px;height:18px;border-radius:5px;background:#EFF6FF;color:#1677FF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.rankrow:nth-child(1) .rk{background:#1677FF;color:#fff}
-.rankrow .rname{font-size:14px;color:#2B4765;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rankrow .rtrack{height:7px;border-radius:4px;background:#EEF4FC;overflow:hidden}
-.rankrow .rtrack i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1677FF,#7FB1E8)}
-.rankrow .rval{text-align:right;font-size:13.5px;font-weight:600;color:#0F4C9E}
-.ucover .card-b{display:flex;flex-direction:column;justify-content:flex-start;padding:4px 18px 0}
-.urow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0;border-bottom:1px solid #F1F6FD}
-.ucover .card-b.few .urow{flex:0 0 auto;padding:13px 0}
-.urow:last-child{border-bottom:0}
-.utop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.un{font-size:14.5px;color:#2B4765;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uv{font-size:14px;color:#0F4C9E;font-weight:700;flex:none}
-.uv em{font-style:normal;font-size:10.5px;font-weight:400;color:#8C9EB3;margin-left:2px}
-.ubar{height:6px;border-radius:3px;background:#EEF4FC;overflow:hidden}
-.ubar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#1890FF,#9CC8FF)}
-.yearrank .ranklist{padding-top:6px}
-.ggrid{grid-template-columns:1fr 1.08fr;grid-template-rows:1fr;gap:16px}
-.ggrid .govunits{grid-column:1;grid-row:1}
-.gright{grid-column:2;grid-row:1;display:grid;grid-template-rows:154px minmax(0,1.12fr) minmax(0,1fr);gap:16px;min-height:0}
-.gright .govsum,.gright .govrules,.gright .govtbls{grid-column:auto;grid-row:auto}
-.govsum .card-h{padding-bottom:4px}
-.govsum-metrics.four{grid-template-columns:1fr 1fr;gap:4px 12px;padding:4px 16px 10px}
-.govsum-metrics.four .gl{font-size:12px}
-.govsum-metrics.four .gv{font-size:22px}
-.govsum-metrics.four .gv em{font-size:10.5px}
-.govsum-metrics.four .gi{width:26px;height:26px}
-.govunits .searchbar{margin:0 18px 6px}
-.govunits .search{flex:1}
-.govunits .card-b{display:block}
-.govunits .gov-table{width:100%;height:100%}
-.govunits .gov-table.few{height:auto}
-.govunits .gov-table th,.govunits .gov-table td{padding:10px 8px;font-size:14.5px}
-.govunits .gov-table th{font-size:12.5px}
-.govunits .gov-table td.nm{font-size:15px;font-weight:600}
-.govunits .gov-table th:nth-child(1),.govunits .gov-table td:nth-child(1){width:40%}
-.govunits .gov-table th:nth-child(2),.govunits .gov-table td:nth-child(2){width:22%}
-.govrules .rule-table th:nth-child(1),.govrules .rule-table td:nth-child(1){width:52%}
-.govrules .rule-table th:nth-child(2),.govrules .rule-table td:nth-child(2){width:34%}
-.govrules .rule-table th:nth-child(3),.govrules .rule-table td:nth-child(3){width:14%}
-.govrules .rule-table th,.govrules .rule-table td{padding:7px 8px;font-size:14px}
-.govrules .rule-table .rnm{font-size:14.5px}
-.govrules .rule-table .rtype{font-size:10.5px}
-.govrules .tbl-tag{font-size:12.5px}
-.govtbls .tbl-table th:nth-child(1),.govtbls .tbl-table td:nth-child(1){width:34%}
-.govtbls .tbl-table th:nth-child(2),.govtbls .tbl-table td:nth-child(2){width:30%}
-.govtbls .tbl-table th:nth-child(3),.govtbls .tbl-table td:nth-child(3){width:20%}
-.govtbls .tbl-table th:nth-child(4),.govtbls .tbl-table td:nth-child(4){width:16%}
-.govtbls .tbl-table th,.govtbls .tbl-table td{padding:8px;font-size:14.5px}
-.pager{justify-content:center;gap:10px;height:42px;padding-top:0}
-.pager .pgnum{font-size:13px;color:#5F7791;letter-spacing:.3px}
-.pager button{min-width:60px;height:30px;font-size:13px}
-
 .drawer-mask{position:fixed;inset:0;background:rgba(15,40,70,.22);opacity:0;pointer-events:none;transition:.2s;z-index:90}
 .drawer-mask.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;right:0;top:0;width:440px;height:100vh;background:#fff;z-index:91;
@@ -1597,11 +1520,19 @@ const API_POOL = ['常住人口信息查询','流动人口信息查询','出生�
 
 function overviewBand(L, dayTotal){
   const m = L.metrics;
+  const annual = (APIS[L.key] || []).reduce(function(s, a){ return s + parseFloat(a[4]); }, 0) / 10000;
   const item = (l, v, u) => '<div class="ov-item"><div class="l">' + l + '</div><div class="v num">' + v + '<em>' + u + '</em></div></div>';
   return '<div class="ovband">'
-    + item(m[0].l, m[0].v, m[0].u) + item(m[1].l, m[1].v, m[1].u)
-    + item(m[2].l, m[2].v, m[2].u) + item(m[3].l, m[3].v, m[3].u)
-    + item(m[4].l, m[4].v, m[4].u) + item(m[5].l, m[5].v, m[5].u)
+    + '<div class="ov-group"><div class="ov-list">'
+    +   item(m[0].l, m[0].v, m[0].u) + item(m[1].l, m[1].v, m[1].u)
+    +   item(m[2].l, m[2].v, m[2].u) + item(m[3].l, m[3].v, m[3].u)
+    + '</div></div>'
+    + '<div class="ov-div"></div>'
+    + '<div class="ov-group"><div class="ov-list five">'
+    +   item('共享接口', L.share.apis, '个') + item('调用部门', L.share.depts, '个')
+    +   item('累计订阅', m[4].v, m[4].u) + item('当日调用', dayTotal.toFixed(2), '万次')
+    +   item('年度调用', annual.toFixed(2), '亿次')
+    + '</div></div>'
     + '</div>';
 }
 
@@ -1623,124 +1554,110 @@ function renderResource(L){
   const volSum = L.units.reduce((s, u) => s + parseFloat(u.v), 0);
   const daily = L.units.map(u => ({ n:u.n, v: dayTotal * parseFloat(u.v) / volSum }))
     .sort((a, b) => b.v - a.v);
+  const yearTop = base.slice().sort((a, b) => parseFloat(b[4]) - parseFloat(a[4])).slice(0, 5);
+  const maxYear = parseFloat(yearTop[0][4]);
+
   const apis = base.map(function(a){
     const row = a.slice();
     row[7] = a[6];
     return row;
   });
-  resState = { apage:1, upage:1, lib:L.key, apis:apis, daily:daily };
+  const unitCalls = {};
+  daily.forEach(function(d){
+    const u = L.units.find(function(x){ return x.n === d.n; });
+    unitCalls[d.n] = u ? unitTopApis(L, u).list : [];
+  });
+  resState = { dpage:1, spage:1, lib:L.key, apis:apis, daily:daily, unitCalls:unitCalls };
 
-  const dayRank = base.slice().sort(function(a, b){ return parseFloat(b[3]) - parseFloat(a[3]); }).slice(0, 6)
-    .map(function(a){ return [a[0], parseFloat(a[3])]; });
-  const yearRank = base.slice().sort(function(a, b){ return parseFloat(b[4]) - parseFloat(a[4]); }).slice(0, 6)
-    .map(function(a){ return [a[0], parseFloat(a[4])]; });
+  const scenes = SCENES[L.key] || [];
+
+  const yearCards = yearTop.map(function(a, i){
+    const ai = apis.findIndex(function(x){ return x[0] === a[0] && x[6] === a[6]; });
+    return '<div class="acard" data-api="' + ai + '" title="点击查看接口详情"><div class="atop"><span class="ano2">' + (i + 1) + '</span>'
+      + '<span class="aname2" title="' + a[0] + '">' + a[0] + '</span></div>'
+      + '<div class="aval2 num">' + a[4] + '<em>万次</em></div>'
+      + '<div class="abar2"><i style="width:' + (parseFloat(a[4]) / maxYear * 100).toFixed(1) + '%"></i></div></div>';
+  }).join('');
 
   $('#metricRow').innerHTML = overviewBand(L, dayTotal);
   $('#rgrid').innerHTML =
-    '<div class="card apilist">'
-    +   '<div class="card-h">' + icon('grid') + '资源清单</div>'
-    +   '<div class="card-b tablewrap" style="padding:0 18px 2px">'
-    +     '<table class="api-table"><thead><tr><th>接口名称</th><th>提供单位</th>'
-    +       '<th>当日调用(万次)</th><th>年度调用(万次)</th></tr></thead><tbody id="apiBody"></tbody></table>'
+    '<div class="card apis">'
+    +   '<div class="card-h">' + icon('grid') + '场景服务'
+    +     '<span class="extra">共 ' + scenes.length + ' 个场景</span></div>'
+    +   '<div class="card-b tablewrap" style="padding:0 18px 4px">'
+    +     '<table class="scene-table"><thead><tr><th>序号</th><th>场景名称</th><th>服务方式</th>'
+    +       '<th>调用部门(个)</th><th>累计调用(万次)</th><th>支撑成效</th></tr></thead>'
+    +       '<tbody id="sceneBody"></tbody></table>'
     +   '</div>'
-    +   '<div class="pager" id="apiPager"></div>'
+    +   '<div class="pager" id="scenePager"></div>'
     + '</div>'
 
-    + '<div class="card daysum">'
-    +   '<div class="card-h">' + icon('chart') + '当日调用</div>'
-    +   '<div class="dstat">'
-    +     '<div><span class="sl">当日调用总量</span><span class="sv num">' + dayTotal.toFixed(2) + '<em>万次</em></span></div>'
-    +     '<div><span class="sl">活跃调用单位</span><span class="sv num">' + daily.length + '<em>家</em></span></div>'
-    +   '</div>'
-    +   '<div class="ranklist">' + rankRows(dayRank) + '</div>'
+    + '<div class="card daily">'
+    +   '<div class="card-h">' + icon('org') + '当日调用单位覆盖'
+    +     '<span class="extra">共 ' + daily.length + ' 家活跃单位 · 万次</span></div>'
+    +   '<div class="card-b" id="dailyBody"></div>'
+    +   '<div class="pager" id="dailyPager"></div>'
     + '</div>'
 
-    + '<div class="card ucover">'
-    +   '<div class="card-h">' + icon('org') + '调用单位覆盖</div>'
-    +   '<div class="card-b" id="ucoverBody"></div>'
-    +   '<div class="pager" id="ucoverPager"></div>'
-    + '</div>'
-
-    + '<div class="card yearrank">'
-    +   '<div class="card-h">' + icon('chart') + '年度调用排行</div>'
-    +   '<div class="ranklist">' + rankRows(yearRank) + '</div>'
+    + '<div class="card annual">'
+    +   '<div class="card-h">' + icon('chart') + '年度调用 TOP' + yearTop.length
+    +     '<span class="extra">单位：万次</span></div>'
+    +   '<div class="card-b"><div class="annual-grid" style="grid-template-columns:repeat(' + yearTop.length + ',1fr)">' + yearCards + '</div></div>'
     + '</div>';
 
-  paintApis(L);
-  paintUnitCover(L);
+  paintScenes(L);
+  paintDaily(L);
 
   const pane = $('#tabResource');
   pane.onclick = function(e){
     const b = e.target.closest('[data-page]');
     if (!b || b.disabled) return;
-    const p = parseInt(b.dataset.page, 10);
-    if (b.dataset.list === 'api'){ resState.apage = p; paintApis(L); }
-    else if (b.dataset.list === 'ucover'){ resState.upage = p; paintUnitCover(L); }
+    if (b.dataset.list === 'daily'){ resState.dpage = parseInt(b.dataset.page, 10); paintDaily(L); }
+    if (b.dataset.list === 'scene'){ resState.spage = parseInt(b.dataset.page, 10); paintScenes(L); }
   };
 }
 
-function shortApiName(s){
-  const t = String(s).replace(/接口$/, '').replace(/信息/g, '');
-  return t.length > 10 ? t.slice(0, 10) + '…' : t;
-}
-
-function apiDisplayName(s){
-  const t = String(s).replace(/接口$/, '');
-  return t.length > 16 ? t.slice(0, 16) + '…' : t;
-}
-
-function rankRows(rows){
-  const max = rows.length ? rows[0][1] : 1;
-  return rows.map(function(r, i){
-    return '<div class="rankrow"><span class="rk">' + (i + 1) + '</span>'
-      + '<span class="rname" title="' + r[0] + '">' + shortApiName(r[0]) + '</span>'
-      + '<span class="rtrack"><i style="width:' + (r[1] / max * 100).toFixed(1) + '%"></i></span>'
-      + '<span class="rval num">' + r[1].toFixed(2) + '</span></div>';
-  }).join('');
-}
-
-function miniPager(key, page, pages){
-  return '<button data-list="' + key + '" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>上一页</button>'
-    + '<span class="pgnum">' + page + ' / ' + pages + '</span>'
-    + '<button data-list="' + key + '" data-page="' + (page + 1) + '"' + (page === pages ? ' disabled' : '') + '>下一页</button>';
-}
-
-function paintApis(L){
-  const rows = resState.apis, per = 5;
+function paintScenes(L){
+  const rows = SCENES[L.key] || [], per = 5;
   const pages = Math.max(1, Math.ceil(rows.length / per));
-  if (resState.apage > pages) resState.apage = pages;
-  const start = (resState.apage - 1) * per;
-  const html = rows.slice(start, start + per).map(function(a){
-    return '<tr><td class="nm" title="' + a[0] + '">' + apiDisplayName(a[0]) + '</td>'
-      + '<td class="unit" title="' + a[6] + '">' + a[6] + '</td>'
-      + '<td class="num">' + parseFloat(a[3]).toFixed(2) + '</td>'
-      + '<td class="num">' + parseFloat(a[4]).toFixed(2) + '</td></tr>';
+  if (resState.spage > pages) resState.spage = pages;
+  const start = (resState.spage - 1) * per;
+  const html = rows.slice(start, start + per).map(function(s, i){
+    return '<tr data-scene="' + (start + i) + '" title="点击查看场景详情">'
+      + '<td class="num">' + (start + i + 1) + '</td>'
+      + '<td class="nm" title="' + s.n + '">' + s.n + '</td>'
+      + '<td><span class="svc">' + s.way + '</span></td>'
+      + '<td class="num">' + s.depts + '</td>'
+      + '<td class="num hot">' + s.calls + '</td>'
+      + '<td class="eff" title="' + s.eff + '">' + s.eff + '</td></tr>';
   }).join('');
-  const body = document.getElementById('apiBody');
-  const pager = document.getElementById('apiPager');
-  if (body){
-    body.innerHTML = html;
-    const tb = body.closest('table');
-    if (tb) tb.classList.toggle('few', rows.length < 5);
-  }
-  if (pager) pager.innerHTML = miniPager('api', resState.apage, pages);
+  const body = document.getElementById('sceneBody');
+  const pager = document.getElementById('scenePager');
+  if (body) body.innerHTML = html;
+  if (pager) pager.innerHTML = govPager('scene', resState.spage, pages, rows.length, per);
 }
 
-function paintUnitCover(L){
+function paintDaily(L){
   const rows = resState.daily, per = 5;
   const pages = Math.max(1, Math.ceil(rows.length / per));
-  if (resState.upage > pages) resState.upage = pages;
-  const start = (resState.upage - 1) * per;
-  const max = rows.length ? rows[0].v : 1;
-  const html = rows.slice(start, start + per).map(function(d){
-    return '<div class="urow"><div class="utop"><span class="un" title="' + d.n + '">' + d.n + '</span>'
-      + '<span class="uv num">' + d.v.toFixed(2) + '<em>万次</em></span></div>'
-      + '<div class="ubar"><i style="width:' + (d.v / max * 100).toFixed(1) + '%"></i></div></div>';
+  if (resState.dpage > pages) resState.dpage = pages;
+  const start = (resState.dpage - 1) * per;
+  const html = rows.slice(start, start + per).map(function(d, i){
+    const ui = L.units.findIndex(function(u){ return u.n === d.n; });
+    const calls = resState.unitCalls[d.n] || [];
+    const apis = calls.map(function(c){
+      return '<span class="dap"><b title="' + c.n + '">' + c.n + '</b><span class="num">' + c.v.toFixed(2) + '</span></span>';
+    }).join('');
+    return '<div class="ditem crow" data-unit="' + ui + '" data-lib="' + L.key + '" title="点击查看单位详情">'
+      + '<span class="dno">' + (start + i + 1) + '</span>'
+      + '<div class="dbody"><div class="dtop"><span class="dun" title="' + d.n + '">' + d.n + '</span>'
+      + '<span class="dtot num">' + d.v.toFixed(2) + '<em>万次</em></span></div>'
+      + '<div class="dapis"><span class="lbl">主要调用</span>' + apis + '</div></div></div>';
   }).join('');
-  const body = document.getElementById('ucoverBody');
-  const pager = document.getElementById('ucoverPager');
-  if (body){ body.innerHTML = html; body.classList.toggle('few', rows.length < 5); }
-  if (pager) pager.innerHTML = miniPager('ucover', resState.upage, pages);
+  const body = document.getElementById('dailyBody');
+  const pager = document.getElementById('dailyPager');
+  if (body) body.innerHTML = html;
+  if (pager) pager.innerHTML = govPager('daily', resState.dpage, pages, rows.length, per);
 }
 
 /* ---------- 业务构成图表 ---------- */
@@ -1897,27 +1814,31 @@ function govPager(key, page, pages, total, per){
 function paintUnits(L){
   const kw = govState.kw;
   const list = kw ? L.units.filter(u => u.n.indexOf(kw) > -1) : L.units;
-  const per = 9;
+  const per = 5;
   const pages = Math.max(1, Math.ceil(list.length / per));
   if (govState.page > pages) govState.page = pages;
   const start = (govState.page - 1) * per;
-  const rows = list.slice(start, start + per).map(function(u){
+  const rows = list.slice(start, start + per).map(function(u, k){
     const i = L.units.indexOf(u);
-    const st = u.st || govStatus(i);
-    return '<tr>'
+    const st = u.st || govStatus(i), fq = u.freq || govFreq(i);
+    const way = u.m || govWay(i);
+    const upd = st === '未更新' ? '—' : (u.t2 || GOV_TIME[fq]);
+    return '<tr class="crow" data-unit="' + i + '" data-lib="' + L.key + '" title="点击查看单位详情">'
+      + '<td class="num">' + (start + k + 1) + '</td>'
       + '<td class="nm" title="' + u.n + '">' + u.n + '</td>'
       + '<td class="pair" title="接入目录 ' + u.d + ' 条 · 已接入表 ' + u.t + ' 张"><span class="num">' + u.d + '</span><span class="sep">/</span><span class="num">' + u.t + '</span></td>'
       + '<td><span class="num">' + u.v + '</span><em class="u">亿条</em></td>'
+      + '<td><span class="num">' + u.f + '</span><em class="u">项</em></td>'
+      + '<td><span class="ptag ' + provCls(way) + '">' + way + '</span></td>'
+      + '<td><span class="ftag">' + fq + '</span><span class="tm">' + (fq === '实时' ? '全时段' : upd) + '</span></td>'
       + '<td><span class="stag ' + govStatusCls(st) + '"><i></i>' + st + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('unitBody');
   const pager = document.getElementById('unitPager');
-  if (body){
-    body.innerHTML = rows || '<tr><td colspan="4"><div class="empty">未找到匹配单位</div></td></tr>';
-    const tb = body.closest('table');
-    if (tb) tb.classList.toggle('few', list.length < 6);
-  }
-  if (pager) pager.innerHTML = miniPager('units', govState.page, pages);
+  const cnt = document.getElementById('unitCount');
+  if (body) body.innerHTML = rows || '<tr><td colspan="8"><div class="empty">未找到匹配的厅局或单位</div></td></tr>';
+  if (pager) pager.innerHTML = govPager('units', govState.page, pages, list.length, per);
+  if (cnt) cnt.textContent = kw ? '匹配 ' + list.length + ' / 共 ' + L.units.length + ' 家' : '共 ' + L.units.length + ' 家单位';
 }
 
 function paintRules(L){
@@ -1925,17 +1846,20 @@ function paintRules(L){
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (govState.rpage > pages) govState.rpage = pages;
   const start = (govState.rpage - 1) * per;
-  const html = rows.slice(start, start + per).map(function(r){
+  const html = rows.slice(start, start + per).map(function(r, i){
     const ok = r[6] === '通过';
+    const idx = start + i;
     return '<tr><td class="nm" title="' + r[0] + '"><span class="rwrap"><span class="rnm">' + r[0] + '</span>'
       + '<span class="rtype">' + r[1] + '</span></span></td>'
-      + '<td><span class="tbl-tag" title="' + r[2] + ' · 字段：' + r[3] + '">' + r[2] + '</span></td>'
+      + '<td><button class="tbl-tag" data-rule="' + idx + '" title="' + r[2] + ' · 字段：' + r[3] + '">'
+      + r[2] + '</button></td>'
+      + '<td><span class="ftag">' + r[4] + '</span><span class="rtime" title="' + r[5] + '">' + r[5].slice(5) + '</span></td>'
       + '<td><span class="res-pill ' + (ok ? 'ok' : 'warn') + '"><i></i>' + (ok ? '通过' : '异常') + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('ruleBody');
   const pager = document.getElementById('rulePager');
   if (body) body.innerHTML = html;
-  if (pager) pager.innerHTML = miniPager('rules', govState.rpage, pages);
+  if (pager) pager.innerHTML = govPager('rules', govState.rpage, pages, rows.length, per);
 }
 
 function paintTargets(L){
@@ -1943,16 +1867,17 @@ function paintTargets(L){
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (govState.tpage > pages) govState.tpage = pages;
   const start = (govState.tpage - 1) * per;
-  const html = rows.slice(start, start + per).map(function(t){
-    return '<tr><td class="nm" title="' + t[6] + ' · ' + t[0] + '">' + t[0]
-      + '</td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
+  const html = rows.slice(start, start + per).map(function(t, i){
+    return '<tr class="crow" data-target="' + (start + i) + '" title="点击查看子表详情"><td class="nm" title="' + t[6] + ' · ' + t[0] + '">' + t[0]
+      + '<span class="tsrc"> · ' + t[6] + '</span></td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
       + '<td><span class="num">' + String(t[2]).replace('万', '') + '</span><em class="u">万</em></td>'
-      + '<td><span class="num">' + t[3] + '</span><em class="u">项</em></td></tr>';
+      + '<td><span class="num">' + t[3] + '</span><em class="u">项</em></td>'
+      + '<td><span class="ftag">' + t[5] + '</span><span class="rtime" title="' + t[4] + '">' + t[4].slice(5) + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('tblBody');
   const pager = document.getElementById('tblPager');
   if (body) body.innerHTML = html;
-  if (pager) pager.innerHTML = miniPager('targets', govState.tpage, pages);
+  if (pager) pager.innerHTML = govPager('targets', govState.tpage, pages, rows.length, per);
 }
 
 function renderGovern(L){
@@ -1965,54 +1890,88 @@ function renderGovern(L){
   const subFields = subs.reduce(function(s, x){ return s + x.fields.length; }, 0);
   const passCount = govCache.rules.filter(r => r[6] === '通过').length;
   const passRate = Math.round(passCount / govCache.rules.length * 100);
+  const steps = [
+    ['数据接入', L.acc.depts + ' 家单位 · ' + L.acc.dirs + ' 条目录'],
+    ['标准映射', subs.length + ' 张治理子表 · ' + subFields + ' 个字段'],
+    ['多源比对', g.multi + ' 个来源部门'],
+    ['质量校验', L.metrics[3].v + ' 条规则'],
+    ['入库发布', L.core.v + L.core.u + ' · 调用 ' + L.metrics[5].v + L.metrics[5].u]
+  ];
+  const flowIcons = ['inbox','layers','gov','shield','database'];
+  const flowSteps = steps.map(function(s, i){
+    return '<div class="fstep"><span class="fsi">' + icon(flowIcons[i]) + '<i class="fsn">' + (i + 1) + '</i></span>'
+      + '<div class="fst">' + s[0] + '</div><div class="fsd">' + s[1] + '</div></div>';
+  }).join('');
+
   const gs = (ic, l, v, u) => '<div class="gs"><span class="gi">' + icon(ic) + '</span>'
     + '<div><div class="gl">' + l + '</div><div class="gv num">' + v + '<em>' + u + '</em></div></div></div>';
 
   $('#tabGovern').innerHTML =
-    /* 左侧：供数单位 */
-    '<div class="card govunits">'
-    +   '<div class="card-h">' + icon('org') + '供数单位</div>'
+    /* 治理流程 */
+    '<div class="card govflow">'
+    +   '<div class="flow-h">' + icon('gov') + '治理流程</div>'
+    +   '<div class="flowsteps">' + flowSteps + '</div>'
+    + '</div>'
+
+    /* 数据接入：单位目录 */
+    + '<div class="card govunits">'
+    +   '<div class="card-h">' + icon('org') + '供数厅局与单位目录</div>'
     +   '<div class="searchbar">'
     +     '<div class="search">' + icon('search')
-    +       '<input id="unitSearch" type="text" placeholder="搜索单位" autocomplete="off"></div>'
+    +       '<input id="unitSearch" type="text" placeholder="搜索厅局或单位" autocomplete="off"></div>'
+    +     '<span class="count" id="unitCount">共 ' + L.units.length + ' 家单位</span>'
     +   '</div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px">'
-    +     '<table class="gov-table"><thead><tr><th>单位名称</th><th>目录 / 表</th>'
-    +       '<th>数据量</th><th>状态</th></tr></thead>'
+    +     '<table class="gov-table"><thead><tr><th>序号</th><th>单位名称</th><th>目录 / 表</th>'
+    +       '<th>数据量</th><th>字段</th><th>提供方式</th><th>更新频率 / 时间点</th><th>更新状态</th></tr></thead>'
     +       '<tbody id="unitBody"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="unitPager"></div>'
     + '</div>'
 
-    /* 右侧：成效、规则、目标表 */
-    + '<div class="gright">'
-    +   '<div class="card govsum">'
-    +     '<div class="card-h">' + icon('layers') + '治理成效</div>'
-    +     '<div class="govsum-metrics four">'
-    +       gs('layers', '标准化字段', subFields, '项')
-    +       gs('shield', '清理冗余', g.clean, '万条')
-    +       gs('gov', '字段加工', Math.round(subFields * 1.6), '次')
-    +       gs('chart', '规则通过率', passRate, '%')
-    +     '</div>'
+    /* 数据治理：规则清单 */
+    + '<div class="card govrules">'
+    +   '<div class="card-h">' + icon('shield') + '规则清单'
+    +     '<span class="extra">共 ' + govCache.rules.length + ' 条</span></div>'
+    +   '<div class="card-b tablewrap" style="padding:0 18px">'
+    +     '<table class="rule-table"><thead><tr><th>规则名称</th><th>适用表</th>'
+    +       '<th>执行周期 / 最近执行</th><th>结果</th></tr></thead>'
+    +       '<tbody id="ruleBody"></tbody></table>'
     +   '</div>'
+    +   '<div class="pager" id="rulePager"></div>'
+    + '</div>'
 
-    +   '<div class="card govrules">'
-    +     '<div class="card-h">' + icon('shield') + '规则清单</div>'
-    +     '<div class="card-b tablewrap" style="padding:0 18px">'
-    +       '<table class="rule-table"><thead><tr><th>规则名称</th><th>适用表</th><th>结果</th></tr></thead>'
-    +         '<tbody id="ruleBody"></tbody></table>'
-    +     '</div>'
-    +     '<div class="pager" id="rulePager"></div>'
+    /* 治理成果汇总（左） */
+    + '<div class="card govsum">'
+    +   '<div class="card-h">' + icon('layers') + '治理成果汇总<span class="extra">质量与成果</span></div>'
+    +   '<div class="govsum-metrics">'
+    +     gs('table', '治理子表', subs.length, '张')
+    +     gs('layers', '标准化字段', subFields, '项')
+    +     gs('gov', '多源比对来源', g.multi, '个部门')
+    +     gs('shield', '清理冗余无效', g.clean, '万条')
     +   '</div>'
+    +   '<div class="gquality">'
+    +     '<div class="gq-top"><span>规则执行通过率</span><b class="num">' + passRate + '%</b></div>'
+    +     '<div class="gq-bar"><i style="width:' + passRate + '%"></i></div>'
+    +     '<div class="gq-note">通过 ' + passCount + ' 条 · 异常 ' + (govCache.rules.length - passCount) + ' 条</div>'
+    +   '</div>'
+    +   '<div class="gsum3">'
+    +     '<div><b class="num">' + govCache.rules.length + '</b><span>治理规则数</span></div>'
+    +     '<div><b class="num">' + Math.max(3, Math.round(subs.length * 0.8)) + '</b><span>标准文档数</span></div>'
+    +     '<div><b class="num">' + Math.round(subFields * 1.6) + '</b><span>治理字段次数</span></div>'
+    +   '</div>'
+    + '</div>'
 
-    +   '<div class="card govtbls">'
-    +     '<div class="card-h">' + icon('database') + '治理后目标表清单</div>'
-    +     '<div class="card-b tablewrap" style="padding:0 18px">'
-    +       '<table class="tbl-table"><thead><tr><th>目标子表</th><th>来源单位</th><th>记录数</th><th>字段</th>'
-    +         '</tr></thead><tbody id="tblBody"></tbody></table>'
-    +     '</div>'
-    +     '<div class="pager" id="tblPager"></div>'
+    /* 治理后目标表（右） */
+    + '<div class="card govtbls">'
+    +   '<div class="card-h">' + icon('database') + '治理后目标表清单'
+    +     '<span class="extra">共 ' + govCache.tbls.length + ' 张</span></div>'
+    +   '<div class="card-b tablewrap" style="padding:0 18px">'
+    +     '<table class="tbl-table"><thead><tr><th>目标子表</th><th>来源单位</th><th>记录数</th><th>字段</th>'
+    +       '<th>更新频率 / 时间</th></tr></thead>'
+    +       '<tbody id="tblBody"></tbody></table>'
     +   '</div>'
+    +   '<div class="pager" id="tblPager"></div>'
     + '</div>';
 
   paintUnits(L);
