@@ -784,6 +784,18 @@ body{font-size:15px}
 
 /* v12 列表减量到 5 条 + 统计字号放大 + 汇总字号放大 */
 .rgrid2{grid-template-rows:1fr 224px}
+.call-table{width:100%;height:100%;table-layout:fixed}
+.call-table.few{height:auto}
+.call-table th{font-size:12.5px;padding:8px 6px}
+.call-table td{font-size:13.5px;padding:7px 6px;vertical-align:middle}
+.call-table th:nth-child(1),.call-table td:nth-child(1){width:8%}
+.call-table th:nth-child(2),.call-table td:nth-child(2){width:28%}
+.call-table th:nth-child(3),.call-table td:nth-child(3){width:27%}
+.call-table th:nth-child(4),.call-table td:nth-child(4){width:19%}
+.call-table th:nth-child(5),.call-table td:nth-child(5){width:18%}
+.call-table .nm,.call-table .dir,.call-table .unit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-table td.nm{font-weight:600;color:#22406A}
+.call-table td.hot{color:#0F4C9E;font-weight:700}
 .annual .card-h{padding-bottom:6px}
 .acard{padding:12px 14px;gap:7px}
 .acard .ano2{width:20px;height:20px;font-size:11px}
@@ -820,6 +832,24 @@ body{font-size:15px}
 .govsum .gsum3 span{font-size:13px}
 .pager{font-size:13px}
 .pager button{font-size:13px;min-width:32px;height:32px}
+
+/* v14 流程去副文案 + 治理成果重排 */
+.govflow .fst{font-size:15px}
+.govsum{display:flex;flex-direction:column}
+.govsum .glist{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.govsum .gitem{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #EDF3FA}
+.govsum .gitem:last-child{border-bottom:0}
+.govsum .gitem .gl{font-size:12.5px;color:#5F7791}
+.govsum .gitem .gv{font-size:22px;font-weight:700;color:#0F4C9E;line-height:1.1}
+.govsum .gitem .gv em{font-style:normal;font-size:11.5px;font-weight:500;color:#6E8299;margin-left:3px}
+.govsum-metrics{flex:1;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:6px 16px;padding:0 18px}
+.govsum .gs{padding:4px 0}
+.govsum .gl{font-size:12px}
+.govsum .gv{font-size:24px}
+.govsum .gquality{flex:none;padding:7px 18px 9px;border-top:1px solid #F1F6FD}
+.gq-top{font-size:13px}
+.gq-bar{height:6px}
+.gq-note{font-size:11.5px;margin-top:5px}
 
 .drawer-mask{position:fixed;inset:0;background:rgba(15,40,70,.22);opacity:0;pointer-events:none;transition:.2s;z-index:90}
 .drawer-mask.on{opacity:1;pointer-events:auto}
@@ -1567,7 +1597,8 @@ function renderResource(L){
     const u = L.units.find(function(x){ return x.n === d.n; });
     unitCalls[d.n] = u ? unitTopApis(L, u).list : [];
   });
-  resState = { dpage:1, spage:1, lib:L.key, apis:apis, daily:daily, unitCalls:unitCalls };
+  const callRows = buildCallRows(L, base);
+  resState = { dpage:1, spage:1, cpage:1, lib:L.key, apis:apis, daily:daily, unitCalls:unitCalls, calls:callRows };
 
   const scenes = SCENES[L.key] || [];
 
@@ -1593,10 +1624,12 @@ function renderResource(L){
     + '</div>'
 
     + '<div class="card daily">'
-    +   '<div class="card-h">' + icon('org') + '当日调用单位覆盖'
-    +     '<span class="extra">共 ' + daily.length + ' 家活跃单位 · 万次</span></div>'
-    +   '<div class="card-b" id="dailyBody"></div>'
-    +   '<div class="pager" id="dailyPager"></div>'
+    +   '<div class="card-h">' + icon('org') + '当日调用情况</div>'
+    +   '<div class="card-b tablewrap" style="padding:0 18px 2px">'
+    +     '<table class="call-table"><thead><tr><th>序号</th><th>接口名称</th><th>目录名称</th>'
+    +       '<th>调用次数(万次)</th><th>调用单位</th></tr></thead><tbody id="callBody"></tbody></table>'
+    +   '</div>'
+    +   '<div class="pager" id="callPager"></div>'
     + '</div>'
 
     + '<div class="card annual">'
@@ -1606,15 +1639,66 @@ function renderResource(L){
     + '</div>';
 
   paintScenes(L);
-  paintDaily(L);
+  paintCalls(L);
 
   const pane = $('#tabResource');
   pane.onclick = function(e){
     const b = e.target.closest('[data-page]');
     if (!b || b.disabled) return;
-    if (b.dataset.list === 'daily'){ resState.dpage = parseInt(b.dataset.page, 10); paintDaily(L); }
+    if (b.dataset.list === 'call'){ resState.cpage = parseInt(b.dataset.page, 10); paintCalls(L); }
     if (b.dataset.list === 'scene'){ resState.spage = parseInt(b.dataset.page, 10); paintScenes(L); }
   };
+}
+
+function callDirName(s){
+  return String(s).replace(/(查询|核验|接口)$/, '');
+}
+
+function callIfaceName(s){
+  const t = String(s).replace(/接口$/, '');
+  return /查询|核验/.test(t) ? t : t + '查询';
+}
+
+function buildCallRows(L, base){
+  const units = L.units.map(function(u){ return u.n; });
+  const out = [];
+  base.forEach(function(a, i){
+    const total = parseFloat(a[3]);
+    const pool = units.filter(function(n){ return n !== a[6]; });
+    const n = 2 + (i % 2);
+    const picks = [];
+    for (let k = 0; k < n && k < pool.length; k++){
+      const nm = pool[(i * 3 + k * 5 + 1) % pool.length];
+      if (picks.indexOf(nm) < 0) picks.push(nm);
+    }
+    const ws = picks.length === 1 ? [1] : (picks.length === 2 ? [.58, .42] : [.46, .32, .22]);
+    picks.forEach(function(nm, k){
+      out.push({ api:callIfaceName(a[0]), dir:callDirName(a[0]), v:total * ws[k], unit:nm });
+    });
+  });
+  return out.sort(function(a, b){ return b.v - a.v; });
+}
+
+function paintCalls(L){
+  const rows = resState.calls, per = 5;
+  const pages = Math.max(1, Math.ceil(rows.length / per));
+  if (resState.cpage > pages) resState.cpage = pages;
+  const start = (resState.cpage - 1) * per;
+  const html = rows.slice(start, start + per).map(function(c, i){
+    return '<tr><td class="num">' + (start + i + 1) + '</td>'
+      + '<td class="nm" title="' + c.api + '">' + c.api + '</td>'
+      + '<td class="dir" title="' + c.dir + '">' + c.dir + '</td>'
+      + '<td class="num hot">' + c.v.toFixed(2) + '</td>'
+      + '<td class="unit" title="' + c.unit + '">' + c.unit + '</td></tr>';
+  }).join('');
+  const body = document.getElementById('callBody');
+  const pager = document.getElementById('callPager');
+  if (body){
+    body.innerHTML = html;
+    const tb = body.closest('table');
+    if (tb) tb.classList.toggle('few', rows.length < 5);
+  }
+  if (pager) pager.innerHTML = govPager('call', resState.cpage, pages, rows.length, per);
 }
 
 function paintScenes(L){
@@ -1900,7 +1984,7 @@ function renderGovern(L){
   const flowIcons = ['inbox','layers','gov','shield','database'];
   const flowSteps = steps.map(function(s, i){
     return '<div class="fstep"><span class="fsi">' + icon(flowIcons[i]) + '<i class="fsn">' + (i + 1) + '</i></span>'
-      + '<div class="fst">' + s[0] + '</div><div class="fsd">' + s[1] + '</div></div>';
+      + '<div class="fst">' + s[0] + '</div></div>';
   }).join('');
 
   const gs = (ic, l, v, u) => '<div class="gs"><span class="gi">' + icon(ic) + '</span>'
@@ -1943,22 +2027,17 @@ function renderGovern(L){
 
     /* 治理成果汇总（左） */
     + '<div class="card govsum">'
-    +   '<div class="card-h">' + icon('layers') + '治理成果汇总<span class="extra">质量与成果</span></div>'
-    +   '<div class="govsum-metrics">'
-    +     gs('table', '治理子表', subs.length, '张')
-    +     gs('layers', '标准化字段', subFields, '项')
-    +     gs('gov', '多源比对来源', g.multi, '个部门')
-    +     gs('shield', '清理冗余无效', g.clean, '万条')
+    +   '<div class="card-h">' + icon('layers') + '治理成果汇总</div>'
+    +   '<div class="glist">'
+    +     '<div class="gitem"><span class="gl">治理子表</span><span class="gv num">' + subs.length + '<em>张</em></span></div>'
+    +     '<div class="gitem"><span class="gl">标准化字段</span><span class="gv num">' + subFields + '<em>项</em></span></div>'
+    +     '<div class="gitem"><span class="gl">多源比对来源</span><span class="gv num">' + g.multi + '<em>个部门</em></span></div>'
+    +     '<div class="gitem"><span class="gl">清理冗余无效</span><span class="gv num">' + g.clean + '<em>万条</em></span></div>'
     +   '</div>'
     +   '<div class="gquality">'
     +     '<div class="gq-top"><span>规则执行通过率</span><b class="num">' + passRate + '%</b></div>'
     +     '<div class="gq-bar"><i style="width:' + passRate + '%"></i></div>'
     +     '<div class="gq-note">通过 ' + passCount + ' 条 · 异常 ' + (govCache.rules.length - passCount) + ' 条</div>'
-    +   '</div>'
-    +   '<div class="gsum3">'
-    +     '<div><b class="num">' + govCache.rules.length + '</b><span>治理规则数</span></div>'
-    +     '<div><b class="num">' + Math.max(3, Math.round(subs.length * 0.8)) + '</b><span>标准文档数</span></div>'
-    +     '<div><b class="num">' + Math.round(subFields * 1.6) + '</b><span>治理字段次数</span></div>'
     +   '</div>'
     + '</div>'
 
