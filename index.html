@@ -719,6 +719,69 @@ body{font-size:15px}
 .govtbls .tbl-table tbody tr{cursor:pointer}
 .govtbls .tbl-table tbody tr:hover td{background:#F5FAFF}
 
+/* v11 治理三表减负：合并列 + 标签化 + 颜色层级；流程节点字号放大 */
+.ggrid{grid-template-rows:126px 1fr 300px}
+.govflow{padding:10px 26px 10px}
+.flow-h{font-size:15px}
+.flow-h .extra{font-size:12px}
+.govflow .fst{font-size:15.5px;font-weight:700;color:#22406A}
+.govflow .fsd{font-size:12.5px;color:#7B8FA6}
+
+.gov-table tbody tr:nth-child(even) td,
+.rule-table tbody tr:nth-child(even) td,
+.govtbls .tbl-table tbody tr:nth-child(even) td{background:#FBFDFF}
+.gov-table tbody tr:hover td,
+.rule-table tbody tr:hover td,
+.govtbls .tbl-table tbody tr:hover td{background:#F3F9FF}
+.gov-table th:nth-child(1),.gov-table td:nth-child(1){width:5%}
+.gov-table th:nth-child(2),.gov-table td:nth-child(2){width:21%}
+.gov-table th:nth-child(3),.gov-table td:nth-child(3){width:10%}
+.gov-table th:nth-child(4),.gov-table td:nth-child(4){width:12%}
+.gov-table th:nth-child(5),.gov-table td:nth-child(5){width:8%}
+.gov-table th:nth-child(6),.gov-table td:nth-child(6){width:11%}
+.gov-table th:nth-child(7),.gov-table td:nth-child(7){width:19%}
+.gov-table th:nth-child(8),.gov-table td:nth-child(8){width:14%}
+.gov-table th{font-size:13px;color:#7C90A6;font-weight:600}
+.gov-table td{padding:7px 6px;color:#3C5876}
+.gov-table td.nm{font-size:15.5px;font-weight:600;color:#1F3A5A}
+.gov-table td .num{color:#0F4C9E;font-weight:600}
+.gov-table .pair .sep{color:#C3D3E5;margin:0 4px}
+.gov-table em.u{font-style:normal;font-size:10.5px;color:#9AAABD;margin-left:2px;font-weight:400}
+.ptag{display:inline-block;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:9px;border:1px solid;white-space:nowrap}
+.ptag.kb{background:#EFF6FF;color:#1677FF;border-color:#D8E8FF}
+.ptag.jk{background:#E9F8F5;color:#0E9F8E;border-color:#CFEFE8}
+.ptag.wj{background:#F4F7FB;color:#7B8DA3;border-color:#E6EDF6}
+.ftag{display:inline-block;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:9px;
+  background:#F3F8FF;color:#5E86B3;border:1px solid #E3EFFB;white-space:nowrap}
+.tm{font-size:12.5px;color:#8C9EB3}
+
+.rule-table th:nth-child(1),.rule-table td:nth-child(1){width:40%}
+.rule-table th:nth-child(2),.rule-table td:nth-child(2){width:26%}
+.rule-table th:nth-child(3),.rule-table td:nth-child(3){width:22%}
+.rule-table th:nth-child(4),.rule-table td:nth-child(4){width:12%}
+.rule-table td{padding:8px 7px}
+.rule-table td.nm{font-size:14.5px}
+.rule-table .tbl-tag{display:inline-flex;align-items:center;max-width:100%;font-family:inherit;font-size:12.5px;
+  line-height:1;padding:5px 9px;border-radius:9px;background:#EFF6FF;color:#1677FF;border:1px solid #D8E8FF;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.16s}
+.rule-table .tbl-tag:hover{background:#1677FF;color:#fff;border-color:#1677FF}
+.rule-table .tbl-tag:focus{outline:none}
+.rtime{font-size:12.5px;color:#8C9EB3}
+.res-pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;line-height:1;padding:5px 9px;
+  border-radius:9px;border:1px solid;white-space:nowrap}
+.res-pill i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.res-pill.ok{background:#F0FAF5;color:#22A06B;border-color:#D7EFE3}
+.res-pill.warn{background:#FFF9EC;color:#D9930F;border-color:#F6E6C6}
+
+.govtbls .tbl-table th:nth-child(1),.govtbls .tbl-table td:nth-child(1){width:34%}
+.govtbls .tbl-table th:nth-child(2),.govtbls .tbl-table td:nth-child(2){width:18%}
+.govtbls .tbl-table th:nth-child(3),.govtbls .tbl-table td:nth-child(3){width:16%}
+.govtbls .tbl-table th:nth-child(4),.govtbls .tbl-table td:nth-child(4){width:10%}
+.govtbls .tbl-table th:nth-child(5),.govtbls .tbl-table td:nth-child(5){width:22%}
+.govtbls .tbl-table td{padding:8px 6px}
+.govtbls .tbl-table td .num{color:#0F4C9E;font-weight:600}
+.govtbls .tbl-table em.u{font-style:normal;font-size:10.5px;color:#9AAABD;margin-left:2px;font-weight:400}
+
 .drawer-mask{position:fixed;inset:0;background:rgba(15,40,70,.22);opacity:0;pointer-events:none;transition:.2s;z-index:90}
 .drawer-mask.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;right:0;top:0;width:440px;height:100vh;background:#fff;z-index:91;
@@ -1654,6 +1717,7 @@ function govWay(i){ return GOV_WAY[i % GOV_WAY.length]; }
 function govFreq(i){ return GOV_FREQ[i % GOV_FREQ.length]; }
 function govStatus(i){ return i === 2 ? '对接中' : (i === 5 ? '未更新' : '正常更新'); }
 function govStatusCls(st){ return st === '正常更新' ? 'st-ok' : (st === '对接中' ? 'st-ing' : 'st-no'); }
+function provCls(m){ return m === '接口' ? 'jk' : (m === '文件' ? 'wj' : 'kb'); }
 
 function buildRules(L){
   const total = parseInt(L.metrics[3].v, 10) || 8;
@@ -1703,30 +1767,35 @@ function govPager(key, page, pages, total, per){
 function paintUnits(L){
   const kw = govState.kw;
   const list = kw ? L.units.filter(u => u.n.indexOf(kw) > -1) : L.units;
-  const per = 9;
+  const per = 8;
   const pages = Math.max(1, Math.ceil(list.length / per));
   if (govState.page > pages) govState.page = pages;
   const start = (govState.page - 1) * per;
   const rows = list.slice(start, start + per).map(function(u, k){
     const i = L.units.indexOf(u);
     const st = u.st || govStatus(i), fq = u.freq || govFreq(i);
-    return '<tr class="crow" data-unit="' + i + '" data-lib="' + L.key + '" title="点击查看单位详情"><td class="num">' + (start + k + 1) + '</td><td class="nm">' + u.n + '</td>'
-      + '<td class="num">' + u.d + '</td><td class="num">' + u.t + '</td>'
-      + '<td class="num">' + u.v + ' 亿条</td><td class="num">' + u.f + '</td>'
-      + '<td>' + (u.m || govWay(i)) + '</td><td>' + fq + '</td>'
-      + '<td>' + (st === '未更新' ? '—' : (u.t2 || GOV_TIME[fq])) + '</td>'
+    const way = u.m || govWay(i);
+    const upd = st === '未更新' ? '—' : (u.t2 || GOV_TIME[fq]);
+    return '<tr class="crow" data-unit="' + i + '" data-lib="' + L.key + '" title="点击查看单位详情">'
+      + '<td class="num">' + (start + k + 1) + '</td>'
+      + '<td class="nm" title="' + u.n + '">' + u.n + '</td>'
+      + '<td class="pair" title="接入目录 ' + u.d + ' 条 · 已接入表 ' + u.t + ' 张"><span class="num">' + u.d + '</span><span class="sep">/</span><span class="num">' + u.t + '</span></td>'
+      + '<td><span class="num">' + u.v + '</span><em class="u">亿条</em></td>'
+      + '<td><span class="num">' + u.f + '</span><em class="u">项</em></td>'
+      + '<td><span class="ptag ' + provCls(way) + '">' + way + '</span></td>'
+      + '<td><span class="ftag">' + fq + '</span><span class="tm">' + (fq === '实时' ? '全时段' : upd) + '</span></td>'
       + '<td><span class="stag ' + govStatusCls(st) + '"><i></i>' + st + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('unitBody');
   const pager = document.getElementById('unitPager');
   const cnt = document.getElementById('unitCount');
-  if (body) body.innerHTML = rows || '<tr><td colspan="10"><div class="empty">未找到匹配的厅局或单位</div></td></tr>';
+  if (body) body.innerHTML = rows || '<tr><td colspan="8"><div class="empty">未找到匹配的厅局或单位</div></td></tr>';
   if (pager) pager.innerHTML = govPager('units', govState.page, pages, list.length, per);
   if (cnt) cnt.textContent = kw ? '匹配 ' + list.length + ' / 共 ' + L.units.length + ' 家' : '共 ' + L.units.length + ' 家单位';
 }
 
 function paintRules(L){
-  const rows = govCache.rules, per = 10;
+  const rows = govCache.rules, per = 8;
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (govState.rpage > pages) govState.rpage = pages;
   const start = (govState.rpage - 1) * per;
@@ -1735,11 +1804,10 @@ function paintRules(L){
     const idx = start + i;
     return '<tr><td class="nm" title="' + r[0] + '"><span class="rwrap"><span class="rnm">' + r[0] + '</span>'
       + '<span class="rtype">' + r[1] + '</span></span></td>'
-      + '<td><button class="rlink" data-rule="' + idx + '" title="' + r[2] + ' · ' + r[3] + '">'
+      + '<td><button class="tbl-tag" data-rule="' + idx + '" title="' + r[2] + ' · 字段：' + r[3] + '">'
       + r[2] + '</button></td>'
-      + '<td>' + r[4] + '</td><td class="num">' + r[5] + '</td>'
-      + '<td>' + (ok ? '<span class="res-ok"><i class="dot"></i>通过</span>'
-                     : '<span class="res-warn"><i class="dot"></i>异常</span>') + '</td></tr>';
+      + '<td><span class="ftag">' + r[4] + '</span><span class="rtime" title="' + r[5] + '">' + r[5].slice(5) + '</span></td>'
+      + '<td><span class="res-pill ' + (ok ? 'ok' : 'warn') + '"><i></i>' + (ok ? '通过' : '异常') + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('ruleBody');
   const pager = document.getElementById('rulePager');
@@ -1748,15 +1816,16 @@ function paintRules(L){
 }
 
 function paintTargets(L){
-  const rows = govCache.tbls, per = 5;
+  const rows = govCache.tbls, per = 4;
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (govState.tpage > pages) govState.tpage = pages;
   const start = (govState.tpage - 1) * per;
   const html = rows.slice(start, start + per).map(function(t, i){
     return '<tr class="crow" data-target="' + (start + i) + '" title="点击查看子表详情"><td class="nm" title="' + t[6] + ' · ' + t[0] + '">' + t[0]
-      + '<span class="tsrc">· ' + t[6] + '</span></td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
-      + '<td class="num">' + t[2] + '</td><td class="num">' + t[3] + '</td>'
-      + '<td class="num">' + t[4] + '</td><td>' + t[5] + '</td></tr>';
+      + '<span class="tsrc"> · ' + t[6] + '</span></td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
+      + '<td><span class="num">' + String(t[2]).replace('万', '') + '</span><em class="u">万</em></td>'
+      + '<td><span class="num">' + t[3] + '</span><em class="u">项</em></td>'
+      + '<td><span class="ftag">' + t[5] + '</span><span class="rtime" title="' + t[4] + '">' + t[4].slice(5) + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('tblBody');
   const pager = document.getElementById('tblPager');
@@ -1806,8 +1875,8 @@ function renderGovern(L){
     +     '<span class="count" id="unitCount">共 ' + L.units.length + ' 家单位</span>'
     +   '</div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px">'
-    +     '<table class="gov-table"><thead><tr><th>序号</th><th>单位名称</th><th>接入目录</th><th>已接入表</th>'
-    +       '<th>数据量</th><th>接入字段</th><th>提供方式</th><th>更新频率</th><th>更新时间点</th><th>更新状态</th></tr></thead>'
+    +     '<table class="gov-table"><thead><tr><th>序号</th><th>单位名称</th><th>目录 / 表</th>'
+    +       '<th>数据量</th><th>字段</th><th>提供方式</th><th>更新频率 / 时间点</th><th>更新状态</th></tr></thead>'
     +       '<tbody id="unitBody"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="unitPager"></div>'
@@ -1816,10 +1885,10 @@ function renderGovern(L){
     /* 数据治理：规则清单 */
     + '<div class="card govrules">'
     +   '<div class="card-h">' + icon('shield') + '规则清单'
-    +     '<span class="extra">共 ' + govCache.rules.length + ' 条 · 每页 10 条 · 点击适用表查看字段</span></div>'
+    +     '<span class="extra">共 ' + govCache.rules.length + ' 条 · 每页 8 条 · 点击适用表查看字段</span></div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px">'
     +     '<table class="rule-table"><thead><tr><th>规则名称</th><th>适用表</th>'
-    +       '<th>周期</th><th>最近执行</th><th>结果</th></tr></thead>'
+    +       '<th>执行周期 / 最近执行</th><th>结果</th></tr></thead>'
     +       '<tbody id="ruleBody"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="rulePager"></div>'
@@ -1849,10 +1918,10 @@ function renderGovern(L){
     /* 治理后目标表（右） */
     + '<div class="card govtbls">'
     +   '<div class="card-h">' + icon('database') + '治理后目标表清单'
-    +     '<span class="extra">共 ' + govCache.tbls.length + ' 张治理子表 · 每页 5 张</span></div>'
+    +     '<span class="extra">共 ' + govCache.tbls.length + ' 张治理子表 · 每页 4 张</span></div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px">'
-    +     '<table class="tbl-table"><thead><tr><th>目标子表名称</th><th>来源单位</th><th>记录数</th><th>字段数</th>'
-    +       '<th>更新时间</th><th>更新频率</th></tr></thead>'
+    +     '<table class="tbl-table"><thead><tr><th>目标子表</th><th>来源单位</th><th>记录数</th><th>字段</th>'
+    +       '<th>更新频率 / 时间</th></tr></thead>'
     +       '<tbody id="tblBody"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="tblPager"></div>'
