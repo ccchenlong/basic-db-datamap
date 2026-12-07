@@ -954,6 +954,148 @@ td.unit{border:0;border-radius:0;background:transparent;padding:7px 6px}
 .api-table tbody tr.crow:hover,.gov-table tbody tr.crow:hover,.drow.crow:hover{background:#F5FAFF}
 .acard{cursor:pointer;transition:.16s}
 .acard:hover{border-color:#BBD8FF;box-shadow:0 4px 14px rgba(22,119,255,.12)}
+
+/* v17 重点区域可读性微调：仅放大字号，不动字重/颜色/层级 */
+.lc-type{font-size:15px;padding:4px 11px}
+.lc-name{font-size:25px}
+.scene-table td.num{font-size:15.5px}
+.scene-table td.hot{font-size:16px}
+.scene-table td.eff{font-size:14px}
+.svc{font-size:13.5px;padding:5px 10px}
+.call-table td{font-size:15px}
+.call-table td.hot{font-size:16px}
+.govsum .gm .gl{font-size:13.5px}
+.govsum .gm .gv{font-size:36px}
+.govsum .gm .gv em{font-size:13px}
+.govqc .ql{font-size:13.5px}
+.govqc .qv{font-size:32px}
+.govqc .qv em{font-size:13px}
+.govqc .qrow .qn{width:72px;font-size:13px}
+.govqc .qrow .qnum{width:54px;font-size:13.5px}
+
+/* v20 治理数字卡定稿：名称左 / 数字右，名称提级、间距收紧、数字放大 */
+.govsum .gmetrics{gap:9px;padding:8px 16px 10px}
+.govsum .gm{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:0 18px}
+.govsum .gm .gl{font-size:15.5px;font-weight:500;color:#6B8098;letter-spacing:.2px;line-height:1.25}
+.govsum .gm .gv{font-size:40px;line-height:1;white-space:nowrap;letter-spacing:-.4px}
+.govsum .gm .gv em{font-size:14px;margin-left:4px}
+.govsum .gquality{padding:10px 20px 12px}
+.gq-top{font-size:13.5px}
+.gq-top b{font-size:23px}
+.govqc .qc-top{gap:10px;padding:0 18px 10px}
+.govqc .qcm{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px}
+.govqc .ql{font-size:15.5px;font-weight:500;color:#6B8098;letter-spacing:.2px;line-height:1.25}
+.govqc .qv{font-size:38px;line-height:1;letter-spacing:-.4px}
+.govqc .qv em{font-size:13.5px;margin-left:4px}
+.govqc .qc-body{gap:13px;padding:2px 18px 8px}
+.govqc .qrow .qn{width:76px;font-size:13.5px;color:#5F7791}
+.govqc .qrow .qnum{width:56px;font-size:14px}
+.govqc .qc-btn{height:38px;font-size:14px}
+
+/* v21 全局字阶与密度梳理：标题/卡片标题/指标/表格/流程统一提级，间距收紧 */
+.home-top h1{font-size:34px;letter-spacing:2.2px;padding-top:20px}
+.home-top .uline{width:74px;margin-top:12px}
+#dName{font-size:29px;letter-spacing:.8px}
+.dt-left::before{height:34px}
+.dt-left .dsub-tag{font-size:13px;padding:5px 11px}
+.detail-top .topmenu .tab{font-size:17px;height:40px;padding:0 30px}
+.backbtn{font-size:13px}
+.lc-name{font-size:27px}
+.lc-type{font-size:15.5px}
+.platform{width:262px;height:204px}
+.mcard .ml{font-size:14px}
+.mcard .mv{font-size:28px}
+.mcard .mv em{font-size:12.5px}
+.card-h{font-size:20px}
+.card-h .extra{font-size:12.5px}
+.scene-table th{font-size:13.5px}
+.call-table th{font-size:13px}
+.gov-table th{font-size:13.5px}
+.govtbls .tbl-table th,.govtbls .tbl-table td{font-size:14px}
+.govtbls .tbl-table td.nm{font-size:14.5px}
+.flow-h{font-size:15.5px}
+.flow-h .extra{font-size:12.5px}
+.govflow .fst{font-size:16px}
+.govflow .fsd{font-size:13px}
+.gq-top .gqn{font-size:12.5px}
+.pager{font-size:13.5px}
+.pager button{font-size:13.5px}
+.tabpane{padding-top:10px}
+.ggrid,.rgrid2{gap:14px}
+
+/* v22 P0：首页类型编码（基础库紫/专题库青绿）+ TOP5 名称两行与基线对齐 */
+.libcard.base{background:linear-gradient(180deg,#FFFFFF 0%,#FCFBFF 100%);border-color:#E7E2F6}
+.libcard.base .lc-type{background:#F1EFFB;color:#6E5BE0;border-color:#E3DEF8}
+.libcard.base .lc-type i{background:#8B7BE8}
+.libcard.tp{background:linear-gradient(180deg,#FDFFFE 0%,#F0FAF8 100%);border-color:#CFEFE8}
+.libcard.tp .lc-type{background:#E9F8F5;color:#0E9F8E;border-color:#CFEFE8}
+.libcard.tp .lc-type i{background:#35B5A5}
+.libcard.tp:hover{border-color:#A9DFD5}
+.acard .atop{align-items:flex-start;min-height:34px}
+.acard .ano2{margin-top:1px}
+.acard .aname2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.32}
+.acard .aval2{font-size:20px;letter-spacing:-.3px;line-height:1.1}
+.acard .aval2 em{font-size:10.5px}
+.acard{gap:6px}
+
+/* v24 评审修正：TOP5 对齐名称/留白均匀分配 + 灰阶统一 + 抽屉与表格密度 */
+.acard{justify-content:space-between}
+.acard .aval2{font-size:22px;padding-left:26px}
+.acard .atop{min-height:36px}
+.acard .ano2{margin-top:2px}
+.gov-table em.u,.govtbls .tbl-table em.u{color:#7C8EA6}
+.tm{color:#5E7791}
+.rule-table .rmeta{color:#5E7791}
+.gq-top .gqn{color:#7C8EA6}
+.ptag.wj{color:#64798F}
+.dw-b{padding:22px 24px}
+.dw-grid{grid-template-columns:88px 1fr;gap:14px 16px;font-size:14.5px}
+.dw-grid dt{color:#5E7791}
+.dw-sec{margin-top:22px}
+.dw-sec h4{font-size:14px;color:#5E7791;margin-bottom:10px}
+.dw-list .li{padding:10px 0;font-size:14px}
+.dw-list .li .meta{font-size:12.5px;color:#5E7791}
+.dw-sub{color:#5E7791}
+.scene-table td{padding:11px 8px}
+.call-table td{padding:10px 6px}
+.gov-table td{padding:9px 6px}
+.rule-table td{padding:10px 7px}
+.govtbls .tbl-table th,.govtbls .tbl-table td{padding:7px 5px}
+.mcard{min-height:90px}
+
+/* v23 次级文字加深（政务对比度）+ 目标表合计并入标题行 */
+.call-table td.dir,.call-table td.unit{color:#3C5876}
+.scene-table td.eff{color:#4C6079}
+.govtbls .tbl-table .tsrc{color:#7C8EA6}
+.ditem .dapis{color:#5E7791}
+.ditem .dapis .lbl{color:#8C9EB3}
+
+/* v25 排版体系化：抽屉数字/单位分层 + 表格数字列居中 + 行距呼吸 */
+.dw-b{padding:24px 26px}
+.dw-title{font-size:22px;gap:10px}
+.dw-title .rtype{font-size:10.5px;padding:2px 9px}
+.dw-grid{grid-template-columns:96px 1fr;gap:13px 18px}
+.dw-grid dt{font-size:13px;line-height:26px}
+.dw-grid dd{font-size:13.5px;font-weight:500;line-height:26px;color:#2B4765}
+.dw-grid dd b{font-size:17.5px;font-weight:700;color:#17324F;margin-right:5px;letter-spacing:-.2px}
+.dw-grid dd em{font-style:normal;font-size:12px;color:#7C8EA6;margin-left:1px}
+.dw-sec{margin-top:24px}
+.dw-sec h4{margin-bottom:12px}
+.dw-list .li{padding:11px 0;font-size:14.5px;gap:12px;line-height:1.45}
+.gov-table th:nth-child(3),.gov-table td:nth-child(3),
+.gov-table th:nth-child(4),.gov-table td:nth-child(4),
+.gov-table th:nth-child(5),.gov-table td:nth-child(5){text-align:center}
+.gov-table td{padding:10px 8px}
+.gov-table td .num{font-size:15px}
+.gov-table em.u{font-size:11.5px;color:#7C8EA6;margin-left:3px}
+.gov-table .pair .sep{margin:0 5px}
+.ptag{background:#F0F6FF;color:#3D6DB5;border-color:#DCE8F8;font-size:12px;padding:4px 10px}
+.govtbls .tbl-table td.nm .tsrc{display:block;margin:3px 0 0}
+.govtbls .tbl-table th,.govtbls .tbl-table td{padding:8px 8px}
+.govtbls .tbl-table th:nth-child(3),.govtbls .tbl-table td:nth-child(3),
+.govtbls .tbl-table th:nth-child(4),.govtbls .tbl-table td:nth-child(4){text-align:center}
+.govtbls .tbl-table td .num{font-size:15px}
+.govtbls .tbl-table em.u{font-size:11.5px;color:#7C8EA6;margin-left:3px}
 </style>
 </head>
 <body>
@@ -1503,16 +1645,18 @@ const icon = (id, cls) => '<svg class="i ' + (cls || '') + '"><use href="#i-' + 
 const pad = n => (n < 10 ? '0' : '') + n;
 
 function platformSVG(ic, tp){
-  const icoStroke = tp ? '#1890FF' : '#1677FF';
-  const hexStroke = tp ? '#9CC8FF' : '#AFD1F4';
+  /* v22 类目配色：基础库=浅紫 / 专题库=青绿 */
+  const pal = tp
+    ? { ico:'#0E9F8E', hex:'#A8DFD6', el:'#D9F1EC', p1:'#F1FAF8', s1:'#C8EAE3', p2:'#F5FCFA', s2:'#D2EDE8', p3:'#FFFFFF', s3:'#C4E7E1', d4:'#E6F6F3' }
+    : { ico:'#7C6BE8', hex:'#C9C2F2', el:'#E4E0F7', p1:'#F6F4FE', s1:'#D9D4F0', p2:'#F9F7FF', s2:'#DFDAF4', p3:'#FFFFFF', s3:'#D5D0EE', d4:'#EFECFB' };
   return '<svg class="platform" viewBox="0 0 240 192" aria-hidden="true">'
-    + '<ellipse cx="120" cy="172" rx="64" ry="8" fill="#DCEBFB" opacity=".5"/>'
-    + '<path d="M120 160 L206 134 L120 108 L34 134 Z" fill="#F2F8FF" stroke="#D6E7F9" stroke-width="1"/>'
-    + '<path d="M120 145 L196 120 L120 95 L44 120 Z" fill="#F7FBFF" stroke="#DCEBFB" stroke-width="1"/>'
-    + '<path d="M120 130 L185 108 L120 86 L55 108 Z" fill="#FFFFFF" stroke="#D2E4F8" stroke-width="1"/>'
-    + '<path d="M120 127 L150 109 L120 91 L90 109 Z" fill="#EAF4FF" opacity=".75"/>'
-    + '<path d="M120 26 L153 45 L153 83 L120 102 L87 83 L87 45 Z" fill="url(#pfg)" stroke="' + hexStroke + '" stroke-width="1.3"/>'
-    + '<use href="#i-' + ic + '" x="99" y="45" width="42" height="42" fill="none" stroke="' + icoStroke + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<ellipse cx="120" cy="172" rx="64" ry="8" fill="' + pal.el + '" opacity=".5"/>'
+    + '<path d="M120 160 L206 134 L120 108 L34 134 Z" fill="' + pal.p1 + '" stroke="' + pal.s1 + '" stroke-width="1"/>'
+    + '<path d="M120 145 L196 120 L120 95 L44 120 Z" fill="' + pal.p2 + '" stroke="' + pal.s2 + '" stroke-width="1"/>'
+    + '<path d="M120 130 L185 108 L120 86 L55 108 Z" fill="' + pal.p3 + '" stroke="' + pal.s3 + '" stroke-width="1"/>'
+    + '<path d="M120 127 L150 109 L120 91 L90 109 Z" fill="' + pal.d4 + '" opacity=".75"/>'
+    + '<path d="M120 26 L153 45 L153 83 L120 102 L87 83 L87 45 Z" fill="url(#pfg)" stroke="' + pal.hex + '" stroke-width="1.3"/>'
+    + '<use href="#i-' + ic + '" x="99" y="45" width="42" height="42" fill="none" stroke="' + pal.ico + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
     + '</svg>';
 }
 
@@ -2054,7 +2198,7 @@ function paintTargets(L){
   const start = (govState.tpage - 1) * per;
   const html = rows.slice(start, start + per).map(function(t, i){
     return '<tr class="crow" data-target="' + (start + i) + '" title="点击查看子表详情"><td class="nm" title="' + t[6] + ' · ' + t[0] + '">' + t[0]
-      + '<span class="tsrc"> · ' + t[6] + '</span></td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
+      + '<span class="tsrc">' + t[6] + '</span></td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
       + '<td><span class="num">' + String(t[2]).replace('万', '') + '</span><em class="u">万</em></td>'
       + '<td><span class="num">' + t[3] + '</span><em class="u">项</em></td>'
       + '<td><span class="tm">' + (t[5] === '实时' ? '全时段' : t[5] + ' ' + t[4].slice(11, 16)) + '</span></td></tr>';
@@ -2084,7 +2228,7 @@ function renderGovern(L){
       + '<span class="qbar"><i style="width:' + Math.max(6, Math.round(rcnt[t] / rmax * 100)) + '%"></i></span>'
       + '<span class="qnum num">' + rcnt[t] + '</span></div>';
   }).join('');
-  const tblRowSum = govCache.tbls.reduce(function(a, t){ return a + (parseFloat(t[2]) || 0); }, 0);
+  const tblRowSum = govCache.tbls.reduce(function(a, t){ return a + (parseFloat(String(t[2]).replace(/,/g, '')) || 0); }, 0);
   const tblFieldSum = govCache.tbls.reduce(function(a, t){ return a + (parseInt(t[3], 10) || 0); }, 0);
   const steps = [
     ['数据接入', L.acc.depts + ' 家单位 · ' + L.acc.dirs + ' 条目录'],
@@ -2144,8 +2288,7 @@ function renderGovern(L){
     /* 第二行左：治理后目标表 */
     + '<div class="card govtbls">'
     +   '<div class="card-h">' + icon('database') + '治理后目标表清单'
-    +     '<span class="extra">共 ' + govCache.tbls.length + ' 张</span></div>'
-    +   '<div class="tblsub">记录合计 <b class="num">' + tblRowSum + '</b> 万条 · 字段合计 <b class="num">' + tblFieldSum + '</b> 项</div>'
+    +     '<span class="extra">记录合计 <b class="num">' + tblRowSum.toLocaleString('en-US', { maximumFractionDigits: 1 }) + '</b> 万条 · 字段合计 <b class="num">' + tblFieldSum + '</b> 项 · 共 ' + govCache.tbls.length + ' 张</span></div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px">'
     +     '<table class="tbl-table"><thead><tr><th>目标子表</th><th>来源单位</th><th>记录数</th><th>字段</th>'
     +       '<th>更新时间点</th></tr></thead>'
@@ -2319,11 +2462,11 @@ function openTargetDrawer(idx){
     + '<dl class="dw-grid">'
     +   '<dt>来源目录</dt><dd>' + t[6] + '</dd>'
     +   '<dt>来源单位</dt><dd>' + t[1] + '</dd>'
-    +   '<dt>记录数</dt><dd>' + t[2] + '</dd>'
-    +   '<dt>字段数</dt><dd>' + t[3] + ' 项</dd>'
+    +   '<dt>记录数</dt><dd><b>' + String(t[2]).replace('万', '') + '</b><em>万</em></dd>'
+    +   '<dt>字段数</dt><dd><b>' + t[3] + '</b><em>项</em></dd>'
     +   '<dt>更新频率</dt><dd>' + t[5] + '</dd>'
     +   '<dt>最近更新</dt><dd>' + t[4] + '</dd>'
-    +   '<dt>命中规则</dt><dd>' + ruleN + ' 条</dd>'
+    +   '<dt>命中规则</dt><dd><b>' + ruleN + '</b><em>条</em></dd>'
     + '</dl>'
     + '<div class="dw-sec"><h4>治理后字段清单（' + fields.length + ' 项）</h4><div class="chips">' + chips + '</div></div>');
 }
@@ -2342,10 +2485,10 @@ function openApiDrawer(idx){
     +   '<dt>提供方式</dt><dd>' + (a[11] || a[2]) + '</dd>'
     +   '<dt>更新频率</dt><dd>' + fq + '</dd>'
     +   '<dt>更新时间点</dt><dd>' + (GOV_TIME[fq] || '—') + '</dd>'
-    +   '<dt>数据字段</dt><dd>' + fields.length + ' 项</dd>'
-    +   '<dt>当日调用</dt><dd>' + a[3] + ' 万次</dd>'
-    +   '<dt>年度调用</dt><dd>' + a[4] + ' 万次</dd>'
-    +   '<dt>调用单位</dt><dd>' + a[5] + ' 个</dd>'
+    +   '<dt>数据字段</dt><dd><b>' + fields.length + '</b><em>项</em></dd>'
+    +   '<dt>当日调用</dt><dd><b>' + a[3] + '</b><em>万次</em></dd>'
+    +   '<dt>年度调用</dt><dd><b>' + a[4] + '</b><em>万次</em></dd>'
+    +   '<dt>调用单位</dt><dd><b>' + a[5] + '</b><em>个</em></dd>'
     + '</dl>'
     + '<div class="dw-sec"><h4>字段清单（' + fields.length + ' 项）</h4><div class="chips">' + chips + '</div></div>');
 }
@@ -2364,10 +2507,10 @@ function openUnitDrawer(idx, libKey){
   openDrawer('单位详情',
       '<div class="dw-title">' + u.n + '<span class="rtype">数源单位</span></div>'
     + '<dl class="dw-grid">'
-    +   '<dt>接入目录</dt><dd>' + u.d + ' 条</dd>'
-    +   '<dt>已接入表</dt><dd>' + u.t + ' 张</dd>'
-    +   '<dt>数据量</dt><dd>' + u.v + ' 亿条</dd>'
-    +   '<dt>接入字段</dt><dd>' + u.f + ' 项</dd>'
+    +   '<dt>接入目录</dt><dd><b>' + u.d + '</b><em>条</em></dd>'
+    +   '<dt>已接入表</dt><dd><b>' + u.t + '</b><em>张</em></dd>'
+    +   '<dt>数据量</dt><dd><b>' + u.v + '</b><em>亿条</em></dd>'
+    +   '<dt>接入字段</dt><dd><b>' + u.f + '</b><em>项</em></dd>'
     +   '<dt>提供方式</dt><dd>' + (u.m || '库表') + '</dd>'
     +   '<dt>更新频率</dt><dd>' + (u.freq || '每日') + '</dd>'
     +   '<dt>更新时间点</dt><dd>' + (u.t2 || '—') + '</dd>'
@@ -2439,8 +2582,8 @@ function openSceneDrawer(idx){
       '<div class="dw-title">' + s.n + '<span class="rtype">场景服务</span></div>'
     + '<dl class="dw-grid">'
     +   '<dt>服务方式</dt><dd>' + s.way + '</dd>'
-    +   '<dt>调用部门</dt><dd>' + s.depts + ' 个</dd>'
-    +   '<dt>累计调用</dt><dd>' + s.calls + ' 万次</dd>'
+    +   '<dt>调用部门</dt><dd><b>' + s.depts + '</b><em>个</em></dd>'
+    +   '<dt>累计调用</dt><dd><b>' + s.calls + '</b><em>万次</em></dd>'
     +   '<dt>支撑成效</dt><dd>' + s.eff + '</dd>'
     + '</dl>'
     + '<div class="dw-sec"><h4>关联共享接口（示例）</h4><div class="dw-list">' + apiRows + '</div></div>'
