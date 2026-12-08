@@ -13,7 +13,7 @@
   --ink:#20334D; --txt2:#4C6079; --muted:#7C8EA6; --dim:#A8B6C8;
   --blue:#1677FF; --blueDeep:#0F4C9E; --bluePale:#EFF6FF; --blueLine:#D6E6FF;
   --amber:#1890FF; --amberPale:#EAF3FF; --amberLine:#CFE3FF;
-  --ok:#22A06B; --warn:#D9930F;
+  --ok:#22A06B; --warn:#D9930F; --bad:#D93F3F;
   --shadow:0 2px 8px rgba(22,119,255,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1096,6 +1096,289 @@ td.unit{border:0;border-radius:0;background:transparent;padding:7px 6px}
 .govtbls .tbl-table th:nth-child(4),.govtbls .tbl-table td:nth-child(4){text-align:center}
 .govtbls .tbl-table td .num{font-size:15px}
 .govtbls .tbl-table em.u{font-size:11.5px;color:#7C8EA6;margin-left:3px}
+
+/* v26 顶部区域：统一 116px + 标题分量 + 通栏细线 + 顶栏降重 + 系统简称锚点 */
+.home-top{height:116px}
+.home-top .wave{height:148px}
+.home-top h1{font-size:38px;letter-spacing:2.6px;padding-top:28px}
+.home-top::after,.detail-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#CFE1F5;z-index:3}
+.detail-top{height:116px}
+.detail-top .wave{height:152px}
+.dt-left{left:88px}
+.dt-left::before{display:none}
+#dName{font-size:32px;letter-spacing:1px}
+.dt-left .dsub-tag{background:#F2F7FD;color:#4E6C8C;border:none;font-size:13px;padding:5px 12px;border-radius:12px}
+.detail-top .topmenu .tab{height:34px;padding:0 24px;border-radius:0;background:none;box-shadow:none;font-size:16px;font-weight:500;color:#5E7791}
+.detail-top .topmenu{padding:0;border:none;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;gap:10px}
+.detail-top .topmenu .tab:hover{color:#1677FF}
+.detail-top .topmenu .tab.on{background:none;box-shadow:none;color:#1677FF;font-weight:600}
+.detail-top .topmenu .tab.on::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:2px;border-radius:2px;background:#1677FF}
+.backbtn{background:#F5FAFF;border-color:#CFE2F7;color:#3E6C9E}
+.brand{position:absolute;z-index:2;left:2px;top:50%;transform:translateY(-50%);height:30px;padding:0 12px 0 0;border:none;border-right:1px solid #DCEBFC;background:none;font-size:14px;font-weight:600;color:#5E7791;letter-spacing:.5px;cursor:pointer;font-family:inherit}
+.brand:hover{color:#1677FF}
+
+/* v26b 类目配色统一：基础库=蓝 / 专题库=琥珀橙（首页卡片 + 平台图形 + 详情页库名标签） */
+.libcard.base{background:linear-gradient(180deg,#FFFFFF 0%,#F8FBFF 100%);border-color:#DCEBFC}
+.libcard.base .lc-type{background:#EFF6FF;color:#1677FF;border-color:#DCEBFF}
+.libcard.base .lc-type i{background:#4B96FF}
+.libcard.tp{background:linear-gradient(180deg,#FFFFFF 0%,#FFF8EF 100%);border-color:#F7DFC4}
+.libcard.tp .lc-type{background:#FFF4E8;color:#C26A15;border-color:#F7DFC4}
+.libcard.tp .lc-type i{background:#E39A4A}
+.libcard.tp:hover{border-color:#EFC79A}
+.dt-left .dsub-tag{background:#EFF6FF;color:#1677FF}
+.dt-left .dsub-tag.tp{background:#FFF4E8;color:#C26A15}
+
+/* v26c 资源与应用页：指标栏分组 + 总量位置 + 高亮降权 + TOP5 + 抽屉分区 */
+.ov-group{display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ov-glabel{font-size:12px;color:#7C8EA6;letter-spacing:1.5px;font-weight:600}
+.ov-list.three{grid-template-columns:repeat(3,1fr);gap:26px}
+.card-h .hsub{font-size:12.5px;font-weight:400;color:#7C8EA6;letter-spacing:0;margin-left:2px;align-self:center}
+.scene-table td.hot{color:#3C5876;font-weight:600}
+.call-table td.hot{color:#3C5876;font-weight:600}
+.scene-table th:nth-child(2),.scene-table td:nth-child(2){width:22%}
+.scene-table th:nth-child(3),.scene-table td:nth-child(3){width:12%}
+.scene-table th:nth-child(4),.scene-table td:nth-child(4){width:11%}
+.scene-table th:nth-child(5),.scene-table td:nth-child(5){width:13%}
+.scene-table th:nth-child(6),.scene-table td:nth-child(6){width:35%}
+.scene-table td.eff{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;color:#2B4765;font-weight:500;line-height:1.5}
+.acard .aname2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .atop{min-height:22px}
+.acard:first-child .abar2 i{background:#B7D5F3}
+.dw-x{width:40px;height:40px;font-size:22px}
+.dw-sec.first{margin-top:14px}
+.dw-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.dw-fields .fi{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px dashed #EDF3FA;font-size:13.5px;color:#2B4765}
+.dw-fields .fi i{font-style:normal;font-size:11px;font-weight:700;color:#22A06B;flex:none}
+.dw-fields .fi span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-empty{padding:18px 0;text-align:center;font-size:13px;color:#8C9EB3}
+
+/* v26d 接入与治理页：流程压缩 + 汇总四格 + 质量概览轻量列表 + 单位表拆列筛选 + 规则弹窗 */
+.ggrid{grid-template-rows:92px 1fr 1fr}
+.govflow{padding:6px 26px}
+.govflow .fst{font-size:14px}
+.flowsteps::before{top:12px;height:4px}
+.fstep::before{width:44px;height:44px;top:-6px}
+.govsum .gmetrics{grid-template-columns:repeat(4,1fr);grid-template-rows:auto;gap:10px;padding:10px 16px 8px;align-content:stretch}
+.govsum .gm{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:12px 14px;height:100%}
+.govsum .gm .gl{font-size:12.5px}
+.govsum .gm .gv{font-size:24px}
+.govsum .gq-top{display:flex;align-items:baseline;justify-content:space-between}
+.govsum .gq-top .gqn{text-align:right}
+.govqc{padding:0}
+.qc-head{display:flex;align-items:center;gap:9px;padding:14px 18px 11px;border-bottom:1px solid #EEF4FB}
+.qc-head .i{width:16px;height:16px;color:#1677FF;flex:none}
+.qc-head .qc-title{font-size:16px;font-weight:700;color:#17324F}
+.qc-metrics{display:flex;align-items:center;gap:14px;margin-left:auto}
+.qc-metrics .qm{display:flex;align-items:baseline;gap:5px}
+.qc-metrics .qm i{font-style:normal;font-size:12.5px;color:#5E7791}
+.qc-metrics .qm b{font-size:20px;font-weight:700;color:#17324F}
+.qc-metrics .qm b.bad{color:#D93F3F}
+.qc-metrics .qm b.ok{color:#22A06B}
+.qc-metrics .qm em{font-style:normal;font-size:12px;color:#7C8EA6}
+.qc-metrics .qsep{width:1px;height:18px;background:#E3EDF8}
+.govqc .qc-body{padding:6px 18px 2px;gap:0;justify-content:flex-start}
+.govqc .qrow{padding:9px 0;border-bottom:1px dashed #EDF3FA;gap:12px}
+.govqc .qrow .qn{width:64px;font-size:13.5px;color:#3C5876}
+.govqc .qrow .qbar{height:3px;background:#F0F5FB;border-radius:2px}
+.govqc .qrow .qbar i{background:#C3D9F2;border-radius:2px}
+.govqc .qrow .qnum{width:104px;font-size:13.5px;color:#2B4765}
+.govqc .qrow .qnum em{font-style:normal;font-size:12px;color:#7C8EA6;font-weight:400}
+.govqc .qc-foot{padding:8px 18px 12px;text-align:right}
+.qc-link{border:none;background:none;color:#1677FF;font-size:13px;cursor:pointer;font-family:inherit}
+.qc-link:hover{text-decoration:underline}
+.fsel{height:30px;padding:0 8px;border:1px solid #DCEBFC;border-radius:8px;background:#fff;font-size:12.5px;color:#3C5876;font-family:inherit;cursor:pointer}
+.searchbar .count{margin-left:auto;font-size:12.5px;color:#7C8EA6}
+.gov-table th:nth-child(1),.gov-table td:nth-child(1){width:5%}
+.gov-table th:nth-child(2),.gov-table td:nth-child(2){width:20%}
+.gov-table th:nth-child(3),.gov-table td:nth-child(3){width:10%}
+.gov-table th:nth-child(4),.gov-table td:nth-child(4){width:11%}
+.gov-table th:nth-child(5),.gov-table td:nth-child(5){width:9%}
+.gov-table th:nth-child(6),.gov-table td:nth-child(6){width:10%}
+.gov-table th:nth-child(7),.gov-table td:nth-child(7){width:9%;text-align:center}
+.gov-table th:nth-child(8),.gov-table td:nth-child(8){width:11%;text-align:center}
+.gov-table th:nth-child(9),.gov-table td:nth-child(9){width:13%}
+.govtbls .tbl-table td.unit{vertical-align:middle}
+.rm-tools{display:flex;align-items:center;gap:12px;padding:0 20px 10px}
+.rm-chk{display:flex;align-items:center;gap:6px;font-size:13px;color:#3C5876;cursor:pointer}
+#ruleModal .rule-table tr.bad-row td{background:#FFF6F6}
+#ruleModal .rule-table tr.bad-row td.nm{color:#B42A2A}
+#ruleModal .rule-table .rmeta{display:inline-block;margin-left:8px;font-size:11.5px;color:#8C9EB3;font-weight:400}
+#ruleModal .rule-table th:nth-child(1),#ruleModal .rule-table td:nth-child(1){width:30%}
+#ruleModal .rule-table th:nth-child(2),#ruleModal .rule-table td:nth-child(2){width:17%}
+#ruleModal .rule-table th:nth-child(3),#ruleModal .rule-table td:nth-child(3){width:20%}
+#ruleModal .rule-table th:nth-child(4),#ruleModal .rule-table td:nth-child(4){width:12%}
+#ruleModal .rule-table th:nth-child(5),#ruleModal .rule-table td:nth-child(5){width:11%}
+#ruleModal .rule-table th:nth-child(6),#ruleModal .rule-table td:nth-child(6){width:10%}
+.pager .jump{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#5E7791;margin-left:10px}
+.pager .jump input{width:52px;height:26px;border:1px solid #DCEBFC;border-radius:6px;text-align:center;font-size:12.5px;font-family:inherit}
+.dw-list .li .lnk{flex:none;font-size:12.5px;color:#1677FF}
+.dw-grid dd .dw-lnk{margin-left:10px;border:none;background:none;color:#1677FF;font-size:12.5px;cursor:pointer;font-family:inherit;padding:0}
+.dw-grid dd .dw-lnk:hover{text-decoration:underline}
+
+/* v26e 检查报告修复批：首页入口强化 + 抽屉长值 + 全站规范统一 */
+.go{width:44px;height:44px;border-color:#BBD8FF;color:#1677FF}
+.go svg{width:18px;height:18px}
+.libcard.tp .platform{width:340px;height:272px}
+.libcard:hover{transform:translateY(-3px);border-color:#7FB1E8;box-shadow:0 10px 24px rgba(22,119,255,.16)}
+.libcard.tp:hover{border-color:#E8A85C;box-shadow:0 10px 24px rgba(217,130,43,.16)}
+.dw-grid dd{word-break:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dw-h b{font-size:13px;font-weight:500;color:#7C8EA6;letter-spacing:0}
+.card-h,.qc-head{padding:16px 20px 10px}
+.card-h{font-size:20px}
+.qc-head .qc-title{font-size:20px}
+.annual .card-h{padding-bottom:10px}
+.card-h .hsub b{color:#2B4765;font-weight:600}
+.scene-table th,.call-table th,.gov-table th,.govtbls .tbl-table th,#ruleModal .rule-table th{padding:9px 8px}
+.scene-table td,.call-table td,.gov-table td,.govtbls .tbl-table td,#ruleModal .rule-table td{padding:10px 8px}
+
+/* v26f 治理后目标表清单 6 列定宽（修复「标准化字段(项)」表头被截断） */
+.govtbls .tbl-table th{white-space:nowrap;font-size:13px}
+.govtbls .tbl-table td.unit{white-space:nowrap}
+.govtbls .tbl-table th:nth-child(n),.govtbls .tbl-table td:nth-child(n){width:auto}
+
+/* ================= v27 全量细节优化 ================= */
+/* 一.1 / 一.3 下排左右互换：左=结论区（成果汇总 + 质量概览），右=明细区（单位目录 + 目标表清单） */
+.ggrid .govqc{grid-column:1;grid-row:3}
+.ggrid .govtbls{grid-column:2;grid-row:3}
+
+/* 一.1 治理质量概览（参考稿：三格指标 + 五维细条 + 右下文字入口） */
+.govqc{padding:0;display:flex;flex-direction:column}
+.govqc .qc-head{padding:16px 20px 12px;border-bottom:1px solid #EEF4FB}
+.govqc .qc-top{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:14px 20px 12px}
+.govqc .qcm{display:flex;flex-direction:column;gap:4px;padding:0 16px;border-left:1px solid #EAF1F9;background:none;border-radius:0;border-top:none;border-right:none;border-bottom:none}
+.govqc .qcm:first-child{padding-left:0;border-left:none}
+.govqc .qcm:last-child{padding-right:0}
+.govqc .ql{font-size:13px;color:#7C8EA6;line-height:1.3}
+.govqc .qv{font-size:30px;font-weight:700;color:#17324F;line-height:1.05;letter-spacing:-.4px}
+.govqc .qv em{font-style:normal;font-size:13px;font-weight:500;color:#7C8EA6;margin-left:3px}
+.govqc .qcm.bad .qv{color:var(--bad)}
+.govqc .qcm.ok .qv{color:var(--ok)}
+.govqc .qc-body{flex:1;min-height:0;padding:4px 20px 2px;display:flex;flex-direction:column;justify-content:space-evenly;gap:0}
+.govqc .qrow{display:flex;align-items:center;gap:14px;padding:9px 0}
+.govqc .qrow .qn{width:56px;flex:none;font-size:13.5px;color:#3C5876}
+.govqc .qrow .qbar{flex:1;height:6px;border-radius:3px;background:#EEF3FA;overflow:hidden}
+.govqc .qrow .qbar i{display:block;height:100%;border-radius:3px;background:#A9C9EF}
+.govqc .qrow .qnum{width:98px;flex:none;text-align:right;font-size:12.5px;color:#7C8EA6;white-space:nowrap}
+.govqc .qrow .qnum b{font-size:13.5px;font-weight:600;color:#3C5876;margin-right:1px}
+.govqc .qc-foot{flex:none;padding:6px 20px 14px;text-align:right}
+.qc-link{font-size:13.5px;font-weight:500}
+
+/* 一.2 目标表清单 8 列 */
+.govtbls .tbl-table td.nm{font-size:14.5px;font-weight:700;color:#17324F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.govtbls .tbl-table td.dsc{font-size:12.5px;font-weight:400;color:#5E7791;line-height:1.45}
+.govtbls .tbl-table td.dsc .dscin{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45}
+.govtbls .tbl-table td.unit{font-size:13px;color:#3C5876;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.govtbls .tbl-table td.num{font-size:14px;font-weight:600;color:#0F4C9E}
+.govtbls .tbl-table td.tm{font-size:12px;color:#5E7791;white-space:nowrap}
+.ftag{display:inline-block;padding:1px 8px;border-radius:5px;background:#F2F7FD;color:#3C5876;font-size:12.5px;white-space:nowrap}
+.qtag{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.qtag.q1{background:#EAF8F1;color:var(--ok)}
+.qtag.q2{background:#FDF5E6;color:#B7760B}
+.qtag.q3{background:#FDF0EE;color:var(--bad)}
+
+/* 二.1 场景服务表列宽：支撑成效加宽、调用部门/累计调用收窄（单位标注回到列表名称） */
+.scene-table th{font-size:12.5px}
+.scene-table th:nth-child(1),.scene-table td:nth-child(1){width:6%}
+.scene-table th:nth-child(2),.scene-table td:nth-child(2){width:17%}
+.scene-table th:nth-child(3),.scene-table td:nth-child(3){width:11%}
+.scene-table th:nth-child(4),.scene-table td:nth-child(4){width:13%}
+.scene-table th:nth-child(5),.scene-table td:nth-child(5){width:15%}
+.scene-table th:nth-child(6),.scene-table td:nth-child(6){width:38%}
+.scene-table td.num{font-size:14px;color:#5E7791;font-weight:500}
+.scene-table td.hot{font-size:14px;color:#5E7791;font-weight:500}
+.scene-table td.eff{font-size:14.5px;color:#2B4765;font-weight:500}
+
+/* 二.2 年度调用 TOP5：名称单行截断 + 5 卡强制等高；单位置于数值右下角 */
+.annual-grid{grid-auto-rows:1fr;align-items:stretch}
+.acard{height:100%;justify-content:space-between}
+.acard .atop{min-height:22px}
+.acard .aname2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .aval2{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.acard .aval2 em{font-size:11px;font-weight:400;color:#8C9EB3;margin-left:0;flex:none}
+
+/* 三.1 全站表格对齐：数值列右对齐 / 文本列左对齐 */
+.scene-table th,.scene-table td,.call-table th,.call-table td,
+.gov-table th,.gov-table td,.govtbls .tbl-table th,.govtbls .tbl-table td,
+#ruleModal .rule-table th,#ruleModal .rule-table td{text-align:left}
+.scene-table th:nth-child(1),.scene-table td:nth-child(1),
+.scene-table th:nth-child(4),.scene-table td:nth-child(4),
+.scene-table th:nth-child(5),.scene-table td:nth-child(5),
+.call-table th:nth-child(1),.call-table td:nth-child(1),
+.call-table th:nth-child(4),.call-table td:nth-child(4),
+.gov-table th:nth-child(1),.gov-table td:nth-child(1),
+.gov-table th:nth-child(3),.gov-table td:nth-child(3),
+.gov-table th:nth-child(4),.gov-table td:nth-child(4),
+.gov-table th:nth-child(5),.gov-table td:nth-child(5),
+.govtbls .tbl-table th:nth-child(4),.govtbls .tbl-table td:nth-child(4),
+.govtbls .tbl-table th:nth-child(5),.govtbls .tbl-table td:nth-child(5){text-align:right}
+.gov-table th:nth-child(7),.gov-table td:nth-child(7),
+.gov-table th:nth-child(8),.gov-table td:nth-child(8),
+.govtbls .tbl-table th:nth-child(3),.govtbls .tbl-table td:nth-child(3),
+.govtbls .tbl-table th:nth-child(4),.govtbls .tbl-table td:nth-child(4){text-align:left}
+
+/* 三.2 全站分页控件统一（按钮尺寸 / 间距 / 翻页按钮；规则弹窗保留跳页） */
+.pager{gap:8px;padding:9px 20px 12px;font-size:13px}
+.pager button{min-width:32px;height:32px;padding:0 10px;font-size:13px;border-radius:7px}
+.pager .jump{font-size:13px}
+.pager .jump input{width:56px;height:32px;font-size:13px;border-radius:7px}
+#ruleModal .rm-f{padding:8px 20px 14px}
+
+/* 三.3 单库顶栏「数据地图」锚点层级提升 */
+.brand{font-size:17px;font-weight:700;color:#3C5876;letter-spacing:.6px;height:34px;padding:0 14px 0 0}
+
+/* 三.4 全站表格行 hover 高亮色值统一 */
+tbody tr:hover td{background:#F3F9FF}
+.scene-table tbody tr:hover td,.call-table tbody tr:hover td,
+.gov-table tbody tr:hover td,.rule-table tbody tr:hover td,
+.govtbls .tbl-table tbody tr:hover td{background:#F3F9FF}
+.call-table tbody tr,.gov-table tbody tr,.rule-table tbody tr{cursor:pointer}
+
+/* 三.5 状态色值统一：绿=正常/通过，红=异常/发现异常 */
+.st-ok,.res.ok,.res-pill.ok,.qc-metrics .qm b.ok,.govqc .qcm.ok .qv,.dw-grid dd.ok,.chip.fld i,.dw-fields .fi i{color:var(--ok)}
+.res.bad,.qc-metrics .qm b.bad,.govqc .qcm.bad .qv,#ruleModal .rule-table tr.bad-row td.nm{color:var(--bad)}
+
+/* 三.6 抽屉分区标题层级强化 + 轻量分隔 */
+.dw-sec{margin-top:0;padding-top:20px;border-top:1px solid #EEF4FB}
+.dw-sec.first{margin-top:14px;padding-top:0;border-top:none}
+.dw-sec h4{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:#17324F;letter-spacing:.4px;margin-bottom:13px}
+.dw-sec h4::before{content:"";width:3px;height:14px;border-radius:2px;background:#1677FF;flex:none}
+.dw-grid dd.dsc-dd{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.55;font-weight:500}
+
+/* ================= v28 顶栏回退 + 治理成果汇总紧凑化 ================= */
+/* 2. 去掉「数据地图」锚点与库类型标签，恢复库名前装饰竖线 */
+.dt-left{left:2px;gap:0}
+.dt-left::before{display:block;width:4px;height:34px;border-radius:2px;background:linear-gradient(#1677FF,#69B1FF);flex:none;margin-right:11px}
+.dt-left .dsub-tag{display:none}
+.brand{display:none}
+
+/* 1. 治理成果汇总：去卡片外框/底色，改横向轻量指标栏 + 细竖线分隔 */
+.govsum{justify-content:flex-start}
+.govsum .card-h{flex:none}
+.govsum .gmetrics{flex:none;grid-template-columns:repeat(4,1fr);grid-template-rows:auto;gap:0;
+  padding:0 20px;align-content:start;margin-top:auto}
+.govsum .gquality{margin-bottom:auto}
+.govsum .gm{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;
+  padding:0 16px;height:auto;background:none;border:0;border-left:1px solid #EAF1F9;border-radius:0}
+.govsum .gm:first-child{padding-left:0;border-left:0}
+.govsum .gm:last-child{padding-right:0}
+.govsum .gm .gl{font-size:14px;font-weight:400;color:#7C8EA6;letter-spacing:0;line-height:1.3}
+.govsum .gm .gv{font-size:38px;font-weight:700;color:#0F4C9E;line-height:1.15;letter-spacing:-.3px}
+.govsum .gm .gv em{font-size:14px;font-weight:500;color:#7C8EA6;margin-left:3px}
+
+/* 3. 通过率区域：与指标区拉开行距，上下留白收窄 */
+.govsum .gquality{flex:none;padding:20px 20px 0;border-top:1px solid #F1F6FD;margin-top:48px}
+.govsum .gq-top{font-size:14px}
+.govsum .gq-top b{font-size:23px}
+.govsum .gq-top .gqn{font-size:12.5px}
+.govsum .gq-bar{height:10px;margin-top:12px}
+
+/* 4. 行高重分配：上排收紧、下排放开（目标表清单每页 5 行） */
+.ggrid{grid-template-rows:92px .88fr 1.12fr}
+.govunits .card-h{padding:12px 20px 6px}
+.govunits .searchbar{padding-top:2px;padding-bottom:4px}
+.gov-table th{padding:7px 8px}
+.gov-table td{padding:7px 8px}
+.govunits .pager{padding:4px 20px 6px}
 </style>
 </head>
 <body>
@@ -1136,7 +1419,6 @@ td.unit{border:0;border-radius:0;background:transparent;padding:7px 6px}
         <path d="M0,0 H1920 V88 C1560,102 1260,76 960,90 C660,104 340,78 0,92 Z" fill="#FFFFFF" opacity=".92"/>
       </svg>
       <h1>基础库·专题库数据地图</h1>
-      <div class="uline"></div>
     </header>
     <div class="libgrid" id="libGrid"></div>
   </section>
@@ -1147,7 +1429,7 @@ td.unit{border:0;border-radius:0;background:transparent;padding:7px 6px}
       <svg class="wave" viewBox="0 0 1920 96" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,0 H1920 V68 C1560,81 1260,59 960,70 C660,81 340,60 0,74 Z" fill="#FFFFFF" opacity=".92"/>
       </svg>
-      <div class="dt-left"><span id="dName">—</span><span class="dsub-tag" id="dType">—</span></div>
+      <div class="dt-left"><span id="dName">—</span></div>
       <nav class="topmenu">
         <button class="tab on" data-tab="resource">资源与应用</button>
         <button class="tab" data-tab="govern">接入与治理</button>
@@ -1176,9 +1458,13 @@ td.unit{border:0;border-radius:0;background:transparent;padding:7px 6px}
   <div class="rm-box">
     <div class="rm-h"><span class="i" id="ruleModalIco"></span>全部规则清单<span class="rm-n" id="ruleModalN"></span>
       <button class="rm-x" aria-label="关闭">×</button></div>
+    <div class="rm-tools">
+      <select class="fsel" id="ruleTypeSel"><option value="">全部规则类型</option></select>
+      <label class="rm-chk"><input type="checkbox" id="ruleOnlyBad">仅看异常</label>
+    </div>
     <div class="rm-b tablewrap">
-      <table class="rule-table"><thead><tr><th>序号</th><th>规则名称</th><th>适用表</th><th>适用字段</th>
-        <th>执行周期 / 最近执行</th><th>规则类型</th><th>执行结果</th></tr></thead>
+      <table class="rule-table"><thead><tr><th>规则名称 / 执行周期</th><th>适用表</th><th>适用字段</th>
+        <th>最近执行</th><th>规则类型</th><th>执行结果</th></tr></thead>
         <tbody id="ruleBody"></tbody></table>
     </div>
     <div class="rm-f"><div class="pager" id="rulePager"></div></div>
@@ -1504,69 +1790,69 @@ const SCENES = {
 /* 治理后目标表：按各库特点拆分出的治理子表（含字段口径） */
 const SUBTABLES = {
   rk:[
-    {n:'人口基本信息表',src:'户籍人口信息',u:'省公安厅',r:'4,286.2',freq:'每日',fields:['姓名','身份证件类型','身份证件号码','性别','民族','出生日期','户籍地址','现居住地址','户籍登记日期']},
-    {n:'户籍登记表',src:'户籍迁入(出)信息',u:'省公安厅',r:'862.4',freq:'实时',fields:['姓名','身份证件号码','户号','与户主关系','迁入迁出类型','迁入迁出日期','户籍地址','迁移原因']},
-    {n:'户籍注销表',src:'户籍注销信息',u:'省公安厅',r:'186.2',freq:'实时',fields:['姓名','身份证件号码','性别','民族','户籍地址','注销时间','注销原因']},
-    {n:'流动人口登记表',src:'居住证信息',u:'省公安厅',r:'682.4',freq:'每日',fields:['姓名','身份证件号码','居住证编号','现居住地址','发证日期','有效期至','居住状态']},
-    {n:'社保参保信息表',src:'企业职工基本养老保险参保信息',u:'省人力资源社会保障厅',r:'2,864.2',freq:'每月',fields:['姓名','身份证件号码','参保地区','参保日期','缴费状态','工作单位','单位统一社会信用代码']},
-    {n:'医保参保信息表',src:'职工医疗保险信息',u:'省医保局',r:'2,468.6',freq:'每月',fields:['姓名','身份证件号码','参保所属地区','参保日期','参保状态','工作单位','费款所属期']},
-    {n:'残疾人信息表',src:'残疾人信息',u:'省残联',r:'126.4',freq:'每日',fields:['姓名','身份证件号码','残疾证号','残疾类别','残疾等级','发证日期']},
-    {n:'出生登记表',src:'出生登记信息',u:'省卫生健康委',r:'86.2',freq:'每日',fields:['出生医学证明编号','新生儿姓名','性别','出生时间','母亲身份证件号码','父亲身份证件号码','签发机构']},
-    {n:'学历信息表',src:'中小学籍信息',u:'省教育厅',r:'146.8',freq:'每季',fields:['姓名','身份证件号码','教育类型','学校名称','学制','入校时间']},
-    {n:'婚姻状况信息表',src:'婚姻登记信息',u:'省民政厅',r:'386.4',freq:'每日',fields:['男方姓名','男方身份证件号码','女方姓名','女方身份证件号码','婚姻登记类型','登记日期','登记机关']}
+    {n:'人口基本信息表',src:'户籍人口信息',u:'省公安厅',r:'4,286.2',freq:'每日',desc:'沉淀户籍人口主数据，支撑身份核验与人口统计。',fields:['姓名','身份证件类型','身份证件号码','性别','民族','出生日期','户籍地址','现居住地址','户籍登记日期']},
+    {n:'户籍登记表',src:'户籍迁入(出)信息',u:'省公安厅',r:'862.4',freq:'实时',desc:'记录户籍迁入迁出流水，支撑人口流动与迁移分析。',fields:['姓名','身份证件号码','户号','与户主关系','迁入迁出类型','迁入迁出日期','户籍地址','迁移原因']},
+    {n:'户籍注销表',src:'户籍注销信息',u:'省公安厅',r:'186.2',freq:'实时',desc:'记录户籍注销信息，支撑死亡与迁出人口核销。',fields:['姓名','身份证件号码','性别','民族','户籍地址','注销时间','注销原因']},
+    {n:'流动人口登记表',src:'居住证信息',u:'省公安厅',r:'682.4',freq:'每日',desc:'记录居住证持有情况，支撑流动人口服务管理。',fields:['姓名','身份证件号码','居住证编号','现居住地址','发证日期','有效期至','居住状态']},
+    {n:'社保参保信息表',src:'企业职工基本养老保险参保信息',u:'省人力资源社会保障厅',r:'2,864.2',freq:'每月',desc:'记录职工养老参保状态，支撑社保权益核验。',fields:['姓名','身份证件号码','参保地区','参保日期','缴费状态','工作单位','单位统一社会信用代码']},
+    {n:'医保参保信息表',src:'职工医疗保险信息',u:'省医保局',r:'2,468.6',freq:'每月',desc:'记录职工医保参保状态，支撑医保待遇结算。',fields:['姓名','身份证件号码','参保所属地区','参保日期','参保状态','工作单位','费款所属期']},
+    {n:'残疾人信息表',src:'残疾人信息',u:'省残联',r:'126.4',freq:'每日',desc:'记录残疾人证照与等级，支撑惠残政策落实。',fields:['姓名','身份证件号码','残疾证号','残疾类别','残疾等级','发证日期']},
+    {n:'出生登记表',src:'出生登记信息',u:'省卫生健康委',r:'86.2',freq:'每日',desc:'记录出生医学证明信息，支撑出生人口与母婴服务。',fields:['出生医学证明编号','新生儿姓名','性别','出生时间','母亲身份证件号码','父亲身份证件号码','签发机构']},
+    {n:'学历信息表',src:'中小学籍信息',u:'省教育厅',r:'146.8',freq:'每季',desc:'记录中小学学籍信息，支撑教育统计与入学核验。',fields:['姓名','身份证件号码','教育类型','学校名称','学制','入校时间']},
+    {n:'婚姻状况信息表',src:'婚姻登记信息',u:'省民政厅',r:'386.4',freq:'每日',desc:'记录婚姻登记信息，支撑婚姻状况核验。',fields:['男方姓名','男方身份证件号码','女方姓名','女方身份证件号码','婚姻登记类型','登记日期','登记机关']}
   ],
   fr:[
-    {n:'法人基本信息表',src:'市场主体信息',u:'省市场监管局',r:'486.2',freq:'每日',fields:['市场主体名称','统一社会信用代码','主体类型','注册资本','注册地址','法定代表人','成立日期','登记状态']},
-    {n:'企业登记信息表',src:'企业登记备案',u:'省市场监管局',r:'438.2',freq:'每日',fields:['企业名称','统一社会信用代码','企业类型','法定代表人','注册资本','成立日期','经营范围','登记机关']},
-    {n:'个体工商户信息表',src:'市场主体信息',u:'省市场监管局',r:'186.4',freq:'每日',fields:['经营者姓名','统一社会信用代码','经营场所','经营范围','注册日期','登记状态']},
-    {n:'社会组织法人表',src:'社会团体、民办非企业、基金会(慈善组织)等单位信息',u:'省民政厅',r:'26.4',freq:'每日',fields:['单位名称','统一社会信用代码','单位性质','法定代表人','注册资金','业务范围','登记日期']},
-    {n:'事业单位法人表',src:'事业单位信息',u:'省委编办',r:'18.6',freq:'每日',fields:['单位名称','统一社会信用代码','宗旨和业务范围','住所','法定代表人','举办单位','登记管理机关']},
-    {n:'企业变更记录表',src:'高管变更信息',u:'省市场监管局',r:'126.8',freq:'每日',fields:['企业名称','统一社会信用代码','变更事项','变更前内容','变更后内容','变更日期']},
-    {n:'企业注吊销表',src:'注吊销情况表',u:'省市场监管局',r:'42.6',freq:'每日',fields:['企业名称','统一社会信用代码','登记状态','状态发生日期','注销原因','吊销决定文号']},
-    {n:'纳税信用信息表',src:'纳税信用A级企业信息',u:'省税务局',r:'8.4',freq:'每月',fields:['纳税人名称','统一社会信用代码','评价年度','评价结果','主管税务机关']},
-    {n:'招投标信息表',src:'招标信息',u:'省发展改革委',r:'6.8',freq:'每月',fields:['招标项目名称','招标编号','招标单位','招标金额','发布日期','中标单位','中标金额']},
-    {n:'单位社保信息表',src:'单位社保基础信息',u:'省人力资源社会保障厅',r:'86.4',freq:'每月',fields:['单位名称','统一社会信用代码','社保单位编号','参保人数','参保险种','参保状态','参保地区']}
+    {n:'法人基本信息表',src:'市场主体信息',u:'省市场监管局',r:'486.2',freq:'每日',desc:'沉淀市场主体主数据，支撑法人身份统一识别。',fields:['市场主体名称','统一社会信用代码','主体类型','注册资本','注册地址','法定代表人','成立日期','登记状态']},
+    {n:'企业登记信息表',src:'企业登记备案',u:'省市场监管局',r:'438.2',freq:'每日',desc:'记录企业登记备案信息，支撑证照与经营核验。',fields:['企业名称','统一社会信用代码','企业类型','法定代表人','注册资本','成立日期','经营范围','登记机关']},
+    {n:'个体工商户信息表',src:'市场主体信息',u:'省市场监管局',r:'186.4',freq:'每日',desc:'记录个体工商户登记信息，支撑小微主体服务。',fields:['经营者姓名','统一社会信用代码','经营场所','经营范围','注册日期','登记状态']},
+    {n:'社会组织法人表',src:'社会团体、民办非企业、基金会(慈善组织)等单位信息',u:'省民政厅',r:'26.4',freq:'每日',desc:'记录社会组织登记信息，支撑组织资质核验。',fields:['单位名称','统一社会信用代码','单位性质','法定代表人','注册资金','业务范围','登记日期']},
+    {n:'事业单位法人表',src:'事业单位信息',u:'省委编办',r:'18.6',freq:'每日',desc:'记录事业单位登记信息，支撑机构身份核验。',fields:['单位名称','统一社会信用代码','宗旨和业务范围','住所','法定代表人','举办单位','登记管理机关']},
+    {n:'企业变更记录表',src:'高管变更信息',u:'省市场监管局',r:'126.8',freq:'每日',desc:'记录企业变更事项，支撑经营轨迹追溯。',fields:['企业名称','统一社会信用代码','变更事项','变更前内容','变更后内容','变更日期']},
+    {n:'企业注吊销表',src:'注吊销情况表',u:'省市场监管局',r:'42.6',freq:'每日',desc:'记录注吊销情况，支撑主体存续状态核验。',fields:['企业名称','统一社会信用代码','登记状态','状态发生日期','注销原因','吊销决定文号']},
+    {n:'纳税信用信息表',src:'纳税信用A级企业信息',u:'省税务局',r:'8.4',freq:'每月',desc:'记录纳税信用评价结果，支撑信用分级监管。',fields:['纳税人名称','统一社会信用代码','评价年度','评价结果','主管税务机关']},
+    {n:'招投标信息表',src:'招标信息',u:'省发展改革委',r:'6.8',freq:'每月',desc:'记录招标与中标信息，支撑市场交易监管。',fields:['招标项目名称','招标编号','招标单位','招标金额','发布日期','中标单位','中标金额']},
+    {n:'单位社保信息表',src:'单位社保基础信息',u:'省人力资源社会保障厅',r:'86.4',freq:'每月',desc:'记录单位社保参保基础信息，支撑用工合规核验。',fields:['单位名称','统一社会信用代码','社保单位编号','参保人数','参保险种','参保状态','参保地区']}
   ],
   xy:[
-    {n:'信用主体表',src:'行政许可信息',u:'各地、各有关单位',r:'486.2',freq:'每月',fields:['主体名称','统一社会信用代码','主体类型','法定代表人','注册地址','信用等级']},
-    {n:'公共信用评价表',src:'医保信用A级机构',u:'省医保局',r:'682.4',freq:'每月',fields:['主体名称','统一社会信用代码','评价年度','评价等级','评价得分','评价机关','评价日期']},
-    {n:'失信主体名单表',src:'失信被执行人名单',u:'省法院',r:'78.2',freq:'每月',fields:['主体名称','统一社会信用代码','法定代表人','认定部门','认定依据','认定日期','有效期至']},
-    {n:'联合奖惩记录表',src:'A级纳税人名单',u:'省税务局',r:'199.8',freq:'每月',fields:['主体名称','统一社会信用代码','奖惩类型','奖惩措施','执行部门','执行日期']},
-    {n:'信用承诺信息表',src:'经营主体被依法纳入或移出经营异常名录等信息',u:'省市场监管局',r:'286.4',freq:'每月',fields:['主体名称','统一社会信用代码','承诺事项','承诺日期','承诺内容','履约状态']},
-    {n:'行政处罚信息表',src:'行政处罚信息',u:'省司法厅',r:'124.6',freq:'每月',fields:['行政相对人名称','统一社会信用代码','处罚决定书文号','违法行为类型','处罚内容','处罚金额','处罚决定日期','处罚机关']},
-    {n:'行政许可信息表',src:'行政许可信息',u:'各地、各有关单位',r:'162.8',freq:'每月',fields:['行政相对人名称','统一社会信用代码','许可决定文书号','许可类别','许可内容','许可决定日期','有效期至','许可机关']},
-    {n:'信用修复记录表',src:'行政处罚信用修复信息',u:'省发展改革委',r:'18.6',freq:'每日',fields:['主体名称','统一社会信用代码','修复事项','修复依据','修复日期','同步状态']},
-    {n:'经营异常名录表',src:'经营主体被依法纳入或移出经营异常名录等信息',u:'省市场监管局',r:'36.2',freq:'每月',fields:['企业名称','统一社会信用代码','列入原因','列入日期','列入机关','移出日期']}
+    {n:'信用主体表',src:'行政许可信息',u:'各地、各有关单位',r:'486.2',freq:'每月',desc:'汇总信用主体基础信息，支撑信用档案归集。',fields:['主体名称','统一社会信用代码','主体类型','法定代表人','注册地址','信用等级']},
+    {n:'公共信用评价表',src:'医保信用A级机构',u:'省医保局',r:'682.4',freq:'每月',desc:'记录公共信用评价结果，支撑分级分类监管。',fields:['主体名称','统一社会信用代码','评价年度','评价等级','评价得分','评价机关','评价日期']},
+    {n:'失信主体名单表',src:'失信被执行人名单',u:'省法院',r:'78.2',freq:'每月',desc:'记录失信被执行人信息，支撑联合惩戒。',fields:['主体名称','统一社会信用代码','法定代表人','认定部门','认定依据','认定日期','有效期至']},
+    {n:'联合奖惩记录表',src:'A级纳税人名单',u:'省税务局',r:'199.8',freq:'每月',desc:'记录联合奖惩措施，支撑奖惩成效评估。',fields:['主体名称','统一社会信用代码','奖惩类型','奖惩措施','执行部门','执行日期']},
+    {n:'信用承诺信息表',src:'经营主体被依法纳入或移出经营异常名录等信息',u:'省市场监管局',r:'286.4',freq:'每月',desc:'记录信用承诺及履约情况，支撑承诺监管。',fields:['主体名称','统一社会信用代码','承诺事项','承诺日期','承诺内容','履约状态']},
+    {n:'行政处罚信息表',src:'行政处罚信息',u:'省司法厅',r:'124.6',freq:'每月',desc:'记录行政处罚决定，支撑合规风险识别。',fields:['行政相对人名称','统一社会信用代码','处罚决定书文号','违法行为类型','处罚内容','处罚金额','处罚决定日期','处罚机关']},
+    {n:'行政许可信息表',src:'行政许可信息',u:'各地、各有关单位',r:'162.8',freq:'每月',desc:'记录行政许可决定，支撑审批信息共享。',fields:['行政相对人名称','统一社会信用代码','许可决定文书号','许可类别','许可内容','许可决定日期','有效期至','许可机关']},
+    {n:'信用修复记录表',src:'行政处罚信用修复信息',u:'省发展改革委',r:'18.6',freq:'每日',desc:'记录信用修复情况，支撑信用修复闭环管理。',fields:['主体名称','统一社会信用代码','修复事项','修复依据','修复日期','同步状态']},
+    {n:'经营异常名录表',src:'经营主体被依法纳入或移出经营异常名录等信息',u:'省市场监管局',r:'36.2',freq:'每月',desc:'记录经营异常列入移出，支撑异常名录监管。',fields:['企业名称','统一社会信用代码','列入原因','列入日期','列入机关','移出日期']}
   ],
   dl:[
-    {n:'行政区划要素表',src:'行政区划及管理单元',u:'省民政厅',r:'862.4',freq:'每年',fields:['行政区代码','行政区名称','行政级别','界线长度','上级行政区代码','更新时间']},
-    {n:'交通路网要素表',src:'矢量数据_天地图_道路',u:'省自然资源厅',r:'624.8',freq:'每年',fields:['道路编号','道路名称','道路等级','起点','终点','长度','更新时间']},
-    {n:'建筑物要素表',src:'矢量数据_天地图_居民地',u:'省自然资源厅',r:'428.6',freq:'每年',fields:['建筑物编码','建筑物名称','建筑面积','层数','用途','坐标','更新时间']},
-    {n:'土地利用要素表',src:'影像数据_全省年度遥感影像',u:'省自然资源厅',r:'486.2',freq:'每年',fields:['地块编号','土地用途','面积','权属单位','变更日期']},
-    {n:'水系要素表',src:'水系及设施',u:'省水利厅',r:'262.4',freq:'每年',fields:['水系名称','水系类型','长度','流域面积','管理单位','更新时间']},
-    {n:'地名地址要素表',src:'天地图_地名点',u:'省自然资源厅',r:'200.1',freq:'每年',fields:['地名','地名类型','所属行政区','坐标','来源']},
-    {n:'标准地址表',src:'标准地址',u:'省公安厅',r:'168.4',freq:'每年',fields:['标准地址编码','门址','楼址','所属行政区','坐标']},
-    {n:'院落要素表',src:'院落',u:'省林业局',r:'96.8',freq:'每年',fields:['院落名称','院落类型','范围面积','管理单位','坐标']}
+    {n:'行政区划要素表',src:'行政区划及管理单元',u:'省民政厅',r:'862.4',freq:'每年',desc:'记录行政区划与管理单元，支撑空间定位与统计。',fields:['行政区代码','行政区名称','行政级别','界线长度','上级行政区代码','更新时间']},
+    {n:'交通路网要素表',src:'矢量数据_天地图_道路',u:'省自然资源厅',r:'624.8',freq:'每年',desc:'记录道路矢量要素，支撑路网分析与规划。',fields:['道路编号','道路名称','道路等级','起点','终点','长度','更新时间']},
+    {n:'建筑物要素表',src:'矢量数据_天地图_居民地',u:'省自然资源厅',r:'428.6',freq:'每年',desc:'记录建筑物矢量要素，支撑空间建模与核查。',fields:['建筑物编码','建筑物名称','建筑面积','层数','用途','坐标','更新时间']},
+    {n:'土地利用要素表',src:'影像数据_全省年度遥感影像',u:'省自然资源厅',r:'486.2',freq:'每年',desc:'记录年度遥感影像地块，支撑土地变化监测。',fields:['地块编号','土地用途','面积','权属单位','变更日期']},
+    {n:'水系要素表',src:'水系及设施',u:'省水利厅',r:'262.4',freq:'每年',desc:'记录水系及设施要素，支撑水利空间分析。',fields:['水系名称','水系类型','长度','流域面积','管理单位','更新时间']},
+    {n:'地名地址要素表',src:'天地图_地名点',u:'省自然资源厅',r:'200.1',freq:'每年',desc:'记录地名点要素，支撑地址匹配与定位。',fields:['地名','地名类型','所属行政区','坐标','来源']},
+    {n:'标准地址表',src:'标准地址',u:'省公安厅',r:'168.4',freq:'每年',desc:'记录标准地址编码，支撑跨部门地址统一。',fields:['标准地址编码','门址','楼址','所属行政区','坐标']},
+    {n:'院落要素表',src:'院落',u:'省林业局',r:'96.8',freq:'每年',desc:'记录院落范围要素，支撑基层网格化管理。',fields:['院落名称','院落类型','范围面积','管理单位','坐标']}
   ],
   hy:[
-    {n:'结婚登记表',src:'婚姻登记信息',u:'省民政厅',r:'268.4',freq:'实时',fields:['男方姓名','男方身份证件号码','女方姓名','女方身份证件号码','结婚登记字号','登记日期','登记机关']},
-    {n:'判决离婚表',src:'判决、调解离婚信息',u:'省法院',r:'42.6',freq:'实时',fields:['原告姓名','原告身份证件号码','被告姓名','被告身份证件号码','判决日期','判决生效日期','案号','判决机关']},
-    {n:'调解离婚表',src:'判决、调解离婚信息',u:'省法院',r:'36.8',freq:'实时',fields:['原告姓名','原告身份证件号码','被告姓名','被告身份证件号码','调解日期','调解书编号','调解机关']},
-    {n:'离婚人员清单表',src:'判决、调解离婚信息',u:'省法院',r:'79.4',freq:'实时',fields:['姓名','身份证件号码','性别','出生日期','离婚方式','离婚日期','案号']},
-    {n:'婚姻登记信息表',src:'婚姻登记信息',u:'省民政厅',r:'386.4',freq:'实时',fields:['男方姓名','女方姓名','男方身份证件号码','女方身份证件号码','婚姻登记类型','婚姻登记字号','登记日期']},
-    {n:'婚姻状态历史表',src:'判决、调解离婚信息',u:'省法院',r:'386.4',freq:'每日',fields:['姓名','身份证件号码','婚姻状态','状态变更日期','变更依据','数据来源']},
-    {n:'涉外婚姻登记表',src:'婚姻登记信息',u:'省民政厅',r:'4.6',freq:'每日',fields:['男方姓名','男方国籍','女方姓名','女方国籍','登记日期','登记机关']},
-    {n:'婚姻电子证照表',src:'婚姻登记信息',u:'省民政厅',r:'268.4',freq:'每日',fields:['证照编号','持证人姓名','身份证件号码','证照类型','签发日期','签发机关']}
+    {n:'结婚登记表',src:'婚姻登记信息',u:'省民政厅',r:'268.4',freq:'实时',desc:'记录结婚登记信息，支撑婚姻状况核验。',fields:['男方姓名','男方身份证件号码','女方姓名','女方身份证件号码','结婚登记字号','登记日期','登记机关']},
+    {n:'判决离婚表',src:'判决、调解离婚信息',u:'省法院',r:'42.6',freq:'实时',desc:'记录法院判决离婚信息，支撑婚姻状态核验。',fields:['原告姓名','原告身份证件号码','被告姓名','被告身份证件号码','判决日期','判决生效日期','案号','判决机关']},
+    {n:'调解离婚表',src:'判决、调解离婚信息',u:'省法院',r:'36.8',freq:'实时',desc:'记录法院调解离婚信息，支撑婚姻状态核验。',fields:['原告姓名','原告身份证件号码','被告姓名','被告身份证件号码','调解日期','调解书编号','调解机关']},
+    {n:'离婚人员清单表',src:'判决、调解离婚信息',u:'省法院',r:'79.4',freq:'实时',desc:'汇总离婚人员信息，支撑婚姻状态批量核验。',fields:['姓名','身份证件号码','性别','出生日期','离婚方式','离婚日期','案号']},
+    {n:'婚姻登记信息表',src:'婚姻登记信息',u:'省民政厅',r:'386.4',freq:'实时',desc:'记录婚姻登记全量信息，支撑登记业务核验。',fields:['男方姓名','女方姓名','男方身份证件号码','女方身份证件号码','婚姻登记类型','婚姻登记字号','登记日期']},
+    {n:'婚姻状态历史表',src:'判决、调解离婚信息',u:'省法院',r:'386.4',freq:'每日',desc:'记录婚姻状态变更轨迹，支撑状态追溯。',fields:['姓名','身份证件号码','婚姻状态','状态变更日期','变更依据','数据来源']},
+    {n:'涉外婚姻登记表',src:'婚姻登记信息',u:'省民政厅',r:'4.6',freq:'每日',desc:'记录涉外婚姻登记信息，支撑涉外业务核验。',fields:['男方姓名','男方国籍','女方姓名','女方国籍','登记日期','登记机关']},
+    {n:'婚姻电子证照表',src:'婚姻登记信息',u:'省民政厅',r:'268.4',freq:'每日',desc:'记录婚姻电子证照信息，支撑证照亮证互认。',fields:['证照编号','持证人姓名','身份证件号码','证照类型','签发日期','签发机关']}
   ],
   sw:[
-    {n:'死亡登记表',src:'死亡医学证明信息',u:'省卫生健康委',r:'42.8',freq:'实时',fields:['逝者姓名','身份证件号码','性别','出生日期','死亡日期','死亡原因','签发机构']},
-    {n:'户籍注销表',src:'户籍注销信息',u:'省公安厅',r:'42.8',freq:'实时',fields:['姓名','身份证件号码','户籍地址','注销时间','注销原因']},
-    {n:'死亡医学证明表',src:'死亡医学证明信息',u:'省卫生健康委',r:'28.6',freq:'每日',fields:['证明编号','逝者姓名','身份证件号码','死亡日期','死亡地点','死亡原因','签发医生','签发机构']},
-    {n:'殡葬火化登记表',src:'殡葬火化数据',u:'省民政厅',r:'12.4',freq:'实时',fields:['逝者姓名','身份证件号码','火化证件编号','火化日期','火化所在殡仪馆']},
-    {n:'生存状态核验表',src:'户籍注销信息',u:'省公安厅',r:'42.8',freq:'每日',fields:['姓名','身份证件号码','核验状态','核验时间','数据来源']},
-    {n:'医保待遇终止表',src:'死亡医学证明信息',u:'省医保局',r:'26.4',freq:'每日',fields:['姓名','身份证件号码','参保地区','终止日期','终止原因']},
-    {n:'养老待遇停发表',src:'户籍注销信息',u:'省人力资源社会保障厅',r:'18.6',freq:'每日',fields:['姓名','身份证件号码','待遇类型','停发日期','停发原因']},
-    {n:'殡葬补贴发放表',src:'殡葬火化数据',u:'省民政厅',r:'6.2',freq:'每月',fields:['逝者姓名','身份证件号码','补贴类型','补贴金额','发放日期','经办机构']}
+    {n:'死亡登记表',src:'死亡医学证明信息',u:'省卫生健康委',r:'42.8',freq:'实时',desc:'记录死亡登记信息，支撑死亡事实核验。',fields:['逝者姓名','身份证件号码','性别','出生日期','死亡日期','死亡原因','签发机构']},
+    {n:'户籍注销表',src:'户籍注销信息',u:'省公安厅',r:'42.8',freq:'实时',desc:'记录死亡后户籍注销，支撑人口核销比对。',fields:['姓名','身份证件号码','户籍地址','注销时间','注销原因']},
+    {n:'死亡医学证明表',src:'死亡医学证明信息',u:'省卫生健康委',r:'28.6',freq:'每日',desc:'记录死亡医学证明，支撑死因统计与核验。',fields:['证明编号','逝者姓名','身份证件号码','死亡日期','死亡地点','死亡原因','签发医生','签发机构']},
+    {n:'殡葬火化登记表',src:'殡葬火化数据',u:'省民政厅',r:'12.4',freq:'实时',desc:'记录火化登记信息，支撑殡葬业务核验。',fields:['逝者姓名','身份证件号码','火化证件编号','火化日期','火化所在殡仪馆']},
+    {n:'生存状态核验表',src:'户籍注销信息',u:'省公安厅',r:'42.8',freq:'每日',desc:'记录生存状态核验结果，支撑待遇资格核查。',fields:['姓名','身份证件号码','核验状态','核验时间','数据来源']},
+    {n:'医保待遇终止表',src:'死亡医学证明信息',u:'省医保局',r:'26.4',freq:'每日',desc:'记录医保待遇终止，支撑基金风险防控。',fields:['姓名','身份证件号码','参保地区','终止日期','终止原因']},
+    {n:'养老待遇停发表',src:'户籍注销信息',u:'省人力资源社会保障厅',r:'18.6',freq:'每日',desc:'记录养老待遇停发，支撑待遇发放管理。',fields:['姓名','身份证件号码','待遇类型','停发日期','停发原因']},
+    {n:'殡葬补贴发放表',src:'殡葬火化数据',u:'省民政厅',r:'6.2',freq:'每月',desc:'记录殡葬补贴发放，支撑补贴资金监管。',fields:['逝者姓名','身份证件号码','补贴类型','补贴金额','发放日期','经办机构']}
   ]
 };
 
@@ -1645,10 +1931,10 @@ const icon = (id, cls) => '<svg class="i ' + (cls || '') + '"><use href="#i-' + 
 const pad = n => (n < 10 ? '0' : '') + n;
 
 function platformSVG(ic, tp){
-  /* v22 类目配色：基础库=浅紫 / 专题库=青绿 */
+  /* v26b 类目配色：基础库=蓝 / 专题库=琥珀橙 */
   const pal = tp
-    ? { ico:'#0E9F8E', hex:'#A8DFD6', el:'#D9F1EC', p1:'#F1FAF8', s1:'#C8EAE3', p2:'#F5FCFA', s2:'#D2EDE8', p3:'#FFFFFF', s3:'#C4E7E1', d4:'#E6F6F3' }
-    : { ico:'#7C6BE8', hex:'#C9C2F2', el:'#E4E0F7', p1:'#F6F4FE', s1:'#D9D4F0', p2:'#F9F7FF', s2:'#DFDAF4', p3:'#FFFFFF', s3:'#D5D0EE', d4:'#EFECFB' };
+    ? { ico:'#D9822B', hex:'#F0C89A', el:'#FBE6CF', p1:'#FFF7EC', s1:'#F5DDBE', p2:'#FFFAF2', s2:'#F7E3C8', p3:'#FFFFFF', s3:'#F3DAB8', d4:'#FDEFE0' }
+    : { ico:'#1677FF', hex:'#A9C9EF', el:'#DCEBFC', p1:'#F2F8FF', s1:'#CFE2F8', p2:'#F7FBFF', s2:'#D8E8FA', p3:'#FFFFFF', s3:'#D2E4F8', d4:'#E8F2FE' };
   return '<svg class="platform" viewBox="0 0 240 192" aria-hidden="true">'
     + '<ellipse cx="120" cy="172" rx="64" ry="8" fill="' + pal.el + '" opacity=".5"/>'
     + '<path d="M120 160 L206 134 L120 108 L34 134 Z" fill="' + pal.p1 + '" stroke="' + pal.s1 + '" stroke-width="1"/>'
@@ -1683,8 +1969,6 @@ let charts = [];
 function renderDetail(key, tab){
   const L = LIBS[key];
   $('#dName').textContent = L.name;
-  $('#dType').textContent = L.type;
-  $('#dType').className = 'dsub-tag' + (L.type === '专题库' ? ' tp' : '');
 
   $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
   $('#tabResource').classList.toggle('on', tab === 'resource');
@@ -1739,6 +2023,9 @@ function initDocData(){
     const target = parseFloat(L.metrics[0].v) || units.reduce(function(s,u){ return s + u.v; }, 0);
     const sum = units.reduce(function(s,u){ return s + u.v; }, 0) || 1;
     units.forEach(function(u){ u.v = (u.v * target / sum).toFixed(2); });
+    const rounded = units.reduce(function(s, u){ return s + parseFloat(u.v); }, 0);
+    const diff = +(target - rounded).toFixed(2);
+    if (diff && units.length) units[0].v = (parseFloat(units[0].v) + diff).toFixed(2);
     L.units = units;
 
     const fields = rows.reduce(function(s,r){ return s + r[4]; }, 0);
@@ -1782,15 +2069,14 @@ function overviewBand(L, dayTotal){
   const annual = (APIS[L.key] || []).reduce(function(s, a){ return s + parseFloat(a[4]); }, 0) / 10000;
   const item = (l, v, u) => '<div class="ov-item"><div class="l">' + l + '</div><div class="v num">' + v + '<em>' + u + '</em></div></div>';
   return '<div class="ovband">'
-    + '<div class="ov-group"><div class="ov-list">'
-    +   item(m[0].l, m[0].v, m[0].u) + item(m[1].l, m[1].v, m[1].u)
-    +   item(m[2].l, m[2].v, m[2].u) + item(m[3].l, m[3].v, m[3].u)
+    + '<div class="ov-group"><div class="ov-glabel">资源供给</div><div class="ov-list">'
+    +   item('供数单位', m[1].v, m[1].u) + item('接入目录', L.share.apis, '条')
+    +   item('接入数据量', m[0].v, m[0].u) + item('接入字段', m[2].v, m[2].u)
     + '</div></div>'
     + '<div class="ov-div"></div>'
-    + '<div class="ov-group"><div class="ov-list five">'
-    +   item('共享接口', L.share.apis, '个') + item('调用部门', L.share.depts, '个')
-    +   item('累计订阅', m[4].v, m[4].u) + item('当日调用', dayTotal.toFixed(2), '万次')
-    +   item('年度调用', annual.toFixed(2), '亿次')
+    + '<div class="ov-group"><div class="ov-glabel">共享应用</div><div class="ov-list">'
+    +   item('调用部门', L.share.depts, '个') + item('累计订阅', m[4].v, m[4].u)
+    +   item('当日调用', dayTotal.toFixed(2), '万次') + item('年度调用', annual.toFixed(2), '亿次')
     + '</div></div>'
     + '</div>';
 }
@@ -1814,7 +2100,7 @@ function renderResource(L){
   const daily = L.units.map(u => ({ n:u.n, v: dayTotal * parseFloat(u.v) / volSum }))
     .sort((a, b) => b.v - a.v);
   const yearTop = base.slice().sort((a, b) => parseFloat(b[4]) - parseFloat(a[4])).slice(0, 5);
-  const maxYear = parseFloat(yearTop[0][4]);
+  const maxYear = yearTop.length ? parseFloat(yearTop[0][4]) : 0;
 
   const apis = base.map(function(a){
     const row = a.slice();
@@ -1833,17 +2119,21 @@ function renderResource(L){
 
   const yearCards = yearTop.map(function(a, i){
     const ai = apis.findIndex(function(x){ return x[0] === a[0] && x[6] === a[6]; });
+    const yv = parseFloat(a[4]) || 0;
+    const bar = (yv > 0 && maxYear > 0)
+      ? '<div class="abar2"><i style="width:' + (yv / maxYear * 100).toFixed(1) + '%"></i></div>'
+      : '<div class="abar2"></div>';
     return '<div class="acard" data-api="' + ai + '" title="点击查看接口详情"><div class="atop"><span class="ano2">' + (i + 1) + '</span>'
       + '<span class="aname2" title="' + a[0] + '">' + a[0] + '</span></div>'
       + '<div class="aval2 num">' + a[4] + '<em>万次</em></div>'
-      + '<div class="abar2"><i style="width:' + (parseFloat(a[4]) / maxYear * 100).toFixed(1) + '%"></i></div></div>';
+      + bar + '</div>';
   }).join('');
 
   $('#metricRow').innerHTML = overviewBand(L, dayTotal);
   $('#rgrid').innerHTML =
     '<div class="card apis">'
     +   '<div class="card-h">' + icon('grid') + '场景服务'
-    +     '<span class="extra">共 ' + scenes.length + ' 个场景</span></div>'
+    +     '<span class="hsub"> · 共 ' + scenes.length + ' 个场景</span></div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px 4px">'
     +     '<table class="scene-table"><thead><tr><th>序号</th><th>场景名称</th><th>服务方式</th>'
     +       '<th>调用部门(个)</th><th>累计调用(万次)</th><th>支撑成效</th></tr></thead>'
@@ -1853,7 +2143,8 @@ function renderResource(L){
     + '</div>'
 
     + '<div class="card daily">'
-    +   '<div class="card-h">' + icon('org') + '当日调用情况</div>'
+    +   '<div class="card-h">' + icon('org') + '当日调用明细（按单位维度）'
+    +     '<span class="hsub"> · 共 ' + callRows.length + ' 条</span></div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px 2px">'
     +     '<table class="call-table"><thead><tr><th>序号</th><th>接口名称</th><th>目录名称</th>'
     +       '<th>调用次数(万次)</th><th>调用单位</th></tr></thead><tbody id="callBody"></tbody></table>'
@@ -1863,8 +2154,9 @@ function renderResource(L){
 
     + '<div class="card annual">'
     +   '<div class="card-h">' + icon('chart') + '年度调用 TOP' + yearTop.length
-    +     '<span class="extra">单位：万次</span></div>'
-    +   '<div class="card-b"><div class="annual-grid" style="grid-template-columns:repeat(' + yearTop.length + ',1fr)">' + yearCards + '</div></div>'
+    +     '</div>'
+    +   '<div class="card-b"><div class="annual-grid" style="grid-template-columns:repeat(' + yearTop.length + ',1fr)">'
+    +     (yearCards || '<div class="empty">暂无年度调用数据</div>') + '</div></div>'
     + '</div>';
 
   paintScenes(L);
@@ -1923,7 +2215,7 @@ function paintCalls(L){
   const body = document.getElementById('callBody');
   const pager = document.getElementById('callPager');
   if (body){
-    body.innerHTML = html;
+    body.innerHTML = html || '<tr><td colspan="5"><div class="empty">暂无调用明细</div></td></tr>';
     const tb = body.closest('table');
     if (tb) tb.classList.toggle('few', rows.length < 5);
   }
@@ -1946,7 +2238,7 @@ function paintScenes(L){
   }).join('');
   const body = document.getElementById('sceneBody');
   const pager = document.getElementById('scenePager');
-  if (body) body.innerHTML = html;
+  if (body) body.innerHTML = html || '<tr><td colspan="6"><div class="empty">暂无场景服务</div></td></tr>';
   if (pager) pager.innerHTML = govPager('scene', resState.spage, pages, rows.length, per);
 }
 
@@ -2106,12 +2398,12 @@ function buildTargets(L){
   const subs = SUBTABLES[L.key] || [];
   return subs.map(function(s, i){
     return [s.n, s.u, s.r + '万', s.fields.length,
-      '2026-12-03 ' + pad(2 + (i % 3)) + ':' + pad((12 + i * 5) % 60), s.freq, s.src];
+      '2026-12-03 ' + pad(2 + (i % 3)) + ':' + pad((12 + i * 5) % 60), s.freq, s.src, s.desc || ''];
   });
 }
 
 function govPager(key, page, pages, total, per){
-  let h = '<span class="total">共 ' + total + ' 条</span><span>每页 ' + per + ' 条</span>';
+  let h = '';
   h += '<button data-list="' + key + '" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '>上一页</button>';
   const start = Math.max(1, Math.min(page - 2, pages - 4));
   const end = Math.min(pages, start + 4);
@@ -2125,8 +2417,13 @@ function govPager(key, page, pages, total, per){
 }
 
 function paintUnits(L){
-  const kw = govState.kw;
-  const list = kw ? L.units.filter(u => u.n.indexOf(kw) > -1) : L.units;
+  const kw = govState.kw, fw = govState.way || '';
+  const list = L.units.filter(function(u, i){
+    const way = u.m || govWay(i);
+    if (kw && u.n.indexOf(kw) < 0) return false;
+    if (fw && way !== fw) return false;
+    return true;
+  });
   const per = 5;
   const pages = Math.max(1, Math.ceil(list.length / per));
   if (govState.page > pages) govState.page = pages;
@@ -2136,76 +2433,115 @@ function paintUnits(L){
     const st = u.st || govStatus(i), fq = u.freq || govFreq(i);
     const way = u.m || govWay(i);
     const upd = st === '未更新' ? '—' : (u.t2 || GOV_TIME[fq]);
-    const tpoint = st === '未更新' ? '—' : (fq === '实时' ? '全时段' : fq + ' ' + upd);
+    const tpoint = st === '未更新' ? '—' : (fq === '实时' ? '全时段' : upd);
     return '<tr class="crow" data-unit="' + i + '" data-lib="' + L.key + '" title="点击查看单位详情">'
       + '<td class="num">' + (start + k + 1) + '</td>'
       + '<td class="nm" title="' + u.n + '">' + u.n + '</td>'
-      + '<td class="pair" title="接入目录 ' + u.d + ' 条 · 已接入表 ' + u.t + ' 张"><span class="num">' + u.d + '</span><span class="sep">/</span><span class="num">' + u.t + '</span></td>'
-      + '<td><span class="num">' + u.v + '</span><em class="u">亿条</em></td>'
-      + '<td><span class="num">' + u.f + '</span><em class="u">项</em></td>'
+      + '<td><span class="num">' + u.d + '</span></td>'
+      + '<td><span class="num">' + u.v + '</span></td>'
+      + '<td><span class="num">' + u.f + '</span></td>'
       + '<td><span class="ptag ' + provCls(way) + '">' + way + '</span></td>'
+      + '<td><span class="tm">' + (st === '未更新' ? '—' : fq) + '</span></td>'
       + '<td><span class="tm">' + tpoint + '</span></td>'
       + '<td><span class="stag ' + govStatusCls(st) + '"><i></i>' + st + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('unitBody');
   const pager = document.getElementById('unitPager');
   const cnt = document.getElementById('unitCount');
-  if (body) body.innerHTML = rows || '<tr><td colspan="8"><div class="empty">未找到匹配的厅局或单位</div></td></tr>';
+  if (body) body.innerHTML = rows || '<tr><td colspan="9"><div class="empty">未找到匹配的厅局或单位</div></td></tr>';
   if (pager) pager.innerHTML = govPager('units', govState.page, pages, list.length, per);
-  if (cnt) cnt.textContent = kw ? '匹配 ' + list.length + ' / 共 ' + L.units.length + ' 家' : '共 ' + L.units.length + ' 家单位';
+  if (cnt) cnt.textContent = (kw || fw) ? '匹配 ' + list.length + ' 家' : '';
 }
 
 const RTYPE_CLS = { '唯一性':'t1', '规范性':'t2', '一致性':'t3', '完整性':'t4', '时效性':'t5' };
 function rtag(t){ return '<span class="rtag ' + (RTYPE_CLS[t] || 't1') + '">' + t + '</span>'; }
 
-function paintRules(L){
-  const rows = govCache.rules, per = 8;
+function ruleRows(){
+  let rows = govCache.rules.map(function(r, i){ return { r:r, i:i }; });
+  if (govState.rtable) rows = rows.filter(function(x){ return x.r[2] === govState.rtable; });
+  if (govState.rtype) rows = rows.filter(function(x){ return x.r[1] === govState.rtype; });
+  if (govState.rbad) rows = rows.filter(function(x){ return x.r[6] !== '通过'; });
+  rows.sort(function(a, b){ return (a.r[6] === '通过' ? 1 : 0) - (b.r[6] === '通过' ? 1 : 0); });
+  return rows;
+}
+
+function paintRules(){
+  const rows = ruleRows(), per = 8;
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (govState.rpage > pages) govState.rpage = pages;
   const start = (govState.rpage - 1) * per;
-  const html = rows.slice(start, start + per).map(function(r, i){
-    const idx = start + i;
-    const ok = r[6] === '通过';
-    return '<tr><td class="num">' + (idx + 1) + '</td>'
-      + '<td class="nm" title="' + r[0] + '">' + r[0] + '</td>'
+  const html = rows.slice(start, start + per).map(function(x){
+    const r = x.r, idx = x.i, ok = r[6] === '通过';
+    return '<tr class="' + (ok ? '' : 'bad-row') + '"><td class="nm" title="' + r[0] + '">' + r[0] + '<span class="rmeta">' + r[4] + '</span></td>'
       + '<td><button class="tbl-tag" data-rule="' + idx + '" title="' + r[2] + ' · 字段：' + r[3] + '">'
       + r[2] + '</button></td>'
       + '<td class="rf" title="' + r[3] + '">' + r[3] + '</td>'
-      + '<td><span class="ftag">' + r[4] + '</span><span class="rtime" title="' + r[5] + '">' + r[5].slice(5) + '</span></td>'
+      + '<td><span class="rtime" title="' + r[5] + '">' + r[5].slice(5) + '</span></td>'
       + '<td>' + rtag(r[1]) + '</td>'
       + '<td><span class="res ' + (ok ? 'ok' : 'bad') + '">' + r[6] + '</span></td></tr>';
   }).join('');
   const body = document.getElementById('ruleBody');
   const pager = document.getElementById('rulePager');
-  if (body) body.innerHTML = html;
-  if (pager) pager.innerHTML = govPager('rules', govState.rpage, pages, rows.length, per);
+  const n = document.getElementById('ruleModalN');
+  if (body) body.innerHTML = html || '<tr><td colspan="6"><div class="empty">暂无符合条件的规则</div></td></tr>';
+  if (pager) pager.innerHTML = govPager('rules', govState.rpage, pages, rows.length, per)
+    + '<span class="jump">跳至 <input type="number" id="ruleJump" min="1" max="' + pages + '" value="' + govState.rpage + '"> 页</span>';
+  if (n) n.textContent = '共 ' + rows.length + ' 条' + (govState.rtable ? ' · ' + govState.rtable : '');
 }
 
-function openRuleModal(){
+function openRuleModal(table){
   const m = document.getElementById('ruleModal');
   if (!m) return;
   govState.rpage = 1;
+  govState.rtable = table || '';
+  const sel = document.getElementById('ruleTypeSel');
+  if (sel && sel.options.length <= 1){
+    RULE_TYPES.forEach(function(t){
+      const o = document.createElement('option');
+      o.value = t; o.textContent = t;
+      sel.appendChild(o);
+    });
+  }
+  if (!m.dataset.bound){
+    m.dataset.bound = '1';
+    document.getElementById('ruleTypeSel').addEventListener('change', function(){
+      govState.rtype = this.value; govState.rpage = 1; paintRules();
+    });
+    document.getElementById('ruleOnlyBad').addEventListener('change', function(){
+      govState.rbad = this.checked; govState.rpage = 1; paintRules();
+    });
+    m.addEventListener('change', function(e){
+      if (e.target && e.target.id === 'ruleJump'){
+        const p = parseInt(e.target.value, 10);
+        if (p >= 1){ govState.rpage = p; paintRules(); }
+      }
+    });
+  }
   paintRules();
-  const n = document.getElementById('ruleModalN');
-  if (n) n.textContent = '共 ' + govCache.rules.length + ' 条';
   m.classList.add('on');
 }
 
 function paintTargets(L){
-  const rows = govCache.tbls, per = 4;
+  const rows = govCache.tbls, per = 5;
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (govState.tpage > pages) govState.tpage = pages;
   const start = (govState.tpage - 1) * per;
-  const html = rows.slice(start, start + per).map(function(t, i){
-    return '<tr class="crow" data-target="' + (start + i) + '" title="点击查看子表详情"><td class="nm" title="' + t[6] + ' · ' + t[0] + '">' + t[0]
-      + '<span class="tsrc">' + t[6] + '</span></td><td class="unit" title="' + t[1] + '">' + t[1] + '</td>'
-      + '<td><span class="num">' + String(t[2]).replace('万', '') + '</span><em class="u">万</em></td>'
-      + '<td><span class="num">' + t[3] + '</span><em class="u">项</em></td>'
-      + '<td><span class="tm">' + (t[5] === '实时' ? '全时段' : t[5] + ' ' + t[4].slice(11, 16)) + '</span></td></tr>';
+  const slice = rows.slice(start, start + per);
+  const html = slice.map(function(t, i){
+    const idx = start + i;
+    const unit = t[1] || '—';
+    return '<tr class="crow" data-target="' + idx + '" title="点击查看目标表详情">'
+      + '<td class="nm" title="' + t[0] + '">' + t[0] + '</td>'
+      + '<td class="dsc"><span class="dscin" title="' + (t[7] || '') + '">' + (t[7] || '—') + '</span></td>'
+      + '<td class="unit" title="' + unit + '">' + unit + '</td>'
+      + '<td class="num">' + String(t[2]).replace('万', '') + '</td>'
+      + '<td class="num">' + t[3] + '</td>'
+      + '<td><span class="ftag">' + t[5] + '</span></td>'
+      + '<td class="tm">' + t[4] + '</td></tr>';
   }).join('');
   const body = document.getElementById('tblBody');
   const pager = document.getElementById('tblPager');
-  if (body) body.innerHTML = html;
+  if (body) body.innerHTML = html || '<tr><td colspan="7"><div class="empty">暂无目标表</div></td></tr>';
   if (pager) pager.innerHTML = govPager('targets', govState.tpage, pages, rows.length, per);
 }
 
@@ -2224,12 +2560,17 @@ function renderGovern(L){
   govCache.rules.forEach(function(r){ if (rcnt[r[1]] !== undefined) rcnt[r[1]] += 1; });
   const rmax = Math.max(1, Math.max.apply(null, RULE_TYPES.map(function(t){ return rcnt[t]; })));
   const rtRows = RULE_TYPES.map(function(t){
+    const n = rcnt[t], pct = (n / govCache.rules.length * 100).toFixed(1);
     return '<div class="qrow"><span class="qn">' + t + '</span>'
-      + '<span class="qbar"><i style="width:' + Math.max(6, Math.round(rcnt[t] / rmax * 100)) + '%"></i></span>'
-      + '<span class="qnum num">' + rcnt[t] + '</span></div>';
+      + '<span class="qbar"><i style="width:' + (n ? Math.max(6, Math.round(rcnt[t] / rmax * 100)) : 0) + '%"></i></span>'
+      + '<span class="qnum"><b class="num">' + n + '</b>条 ' + pct + '%</span></div>';
   }).join('');
-  const tblRowSum = govCache.tbls.reduce(function(a, t){ return a + (parseFloat(String(t[2]).replace(/,/g, '')) || 0); }, 0);
-  const tblFieldSum = govCache.tbls.reduce(function(a, t){ return a + (parseInt(t[3], 10) || 0); }, 0);
+  const ways = [], sts = [];
+  L.units.forEach(function(u, i){
+    const w = u.m || govWay(i), s = u.st || govStatus(i);
+    if (ways.indexOf(w) < 0) ways.push(w);
+    if (sts.indexOf(s) < 0) sts.push(s);
+  });
   const steps = [
     ['数据接入', L.acc.depts + ' 家单位 · ' + L.acc.dirs + ' 条目录'],
     ['标准映射', subs.length + ' 张治理子表 · ' + subFields + ' 个字段'],
@@ -2257,57 +2598,59 @@ function renderGovern(L){
     + '<div class="card govsum">'
     +   '<div class="card-h">' + icon('layers') + '治理成果汇总</div>'
     +   '<div class="gmetrics">'
-    +     '<div class="gm"><span class="gl">治理子表</span><span class="gv num">' + subs.length + '<em>张</em></span></div>'
+    +     '<div class="gm"><span class="gl">治理后目标表</span><span class="gv num">' + subs.length + '<em>张</em></span></div>'
     +     '<div class="gm"><span class="gl">标准化字段</span><span class="gv num">' + subFields + '<em>项</em></span></div>'
     +     '<div class="gm"><span class="gl">规则清洗</span><span class="gv num">' + govCache.rules.length + '<em>条规则</em></span></div>'
     +     '<div class="gm"><span class="gl">清理冗余无效</span><span class="gv num">' + g.clean + '<em>万条</em></span></div>'
     +   '</div>'
     +   '<div class="gquality">'
     +     '<div class="gq-top"><span class="gql">规则执行通过率<b class="num">' + passRate + '%</b></span>'
-    +       '<span class="gqn">通过 ' + passCount + ' 条 · 异常 ' + (govCache.rules.length - passCount) + ' 条 · 共 ' + govCache.rules.length + ' 条</span></div>'
+    +       '<span class="gqn">通过 ' + passCount + ' 条 · 异常 ' + (govCache.rules.length - passCount) + ' 条</span></div>'
     +     '<div class="gq-bar"><i style="width:' + passRate + '%"></i></div>'
     +   '</div>'
     + '</div>'
 
     /* 第一行右：单位目录 */
     + '<div class="card govunits">'
-    +   '<div class="card-h">' + icon('org') + '供数厅局与单位目录</div>'
+    +   '<div class="card-h">' + icon('org') + '供数厅局与单位目录'
+    +     '<span class="hsub"> · 共 ' + L.units.length + ' 家单位</span></div>'
     +   '<div class="searchbar">'
     +     '<div class="search">' + icon('search')
     +       '<input id="unitSearch" type="text" placeholder="搜索厅局或单位" autocomplete="off"></div>'
-    +     '<span class="count" id="unitCount">共 ' + L.units.length + ' 家单位</span>'
+    +     '<select class="fsel" id="waySel"><option value="">全部提供方式</option>' + ways.map(function(w){ return '<option value="' + w + '">' + w + '</option>'; }).join('') + '</select>'
+    +     '<span class="count" id="unitCount"></span>'
     +   '</div>'
     +   '<div class="card-b tablewrap" style="padding:0 18px">'
-    +     '<table class="gov-table"><thead><tr><th>序号</th><th>单位名称</th><th>目录 / 表</th>'
-    +       '<th>数据量</th><th>字段</th><th>提供方式</th><th>更新时间点</th><th>更新状态</th></tr></thead>'
+    +     '<table class="gov-table"><thead><tr><th>序号</th><th>单位名称</th><th>接入目录(条)</th>'
+    +       '<th>数据量(亿条)</th><th>接入字段(项)</th><th>提供方式</th><th>更新频率</th><th>更新时点</th><th>更新状态</th></tr></thead>'
     +       '<tbody id="unitBody"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="unitPager"></div>'
     + '</div>'
 
-    /* 第二行左：治理后目标表 */
+    /* 第二行右：治理后目标表清单（明细区） */
     + '<div class="card govtbls">'
     +   '<div class="card-h">' + icon('database') + '治理后目标表清单'
-    +     '<span class="extra">记录合计 <b class="num">' + tblRowSum.toLocaleString('en-US', { maximumFractionDigits: 1 }) + '</b> 万条 · 字段合计 <b class="num">' + tblFieldSum + '</b> 项 · 共 ' + govCache.tbls.length + ' 张</span></div>'
-    +   '<div class="card-b tablewrap" style="padding:0 18px">'
-    +     '<table class="tbl-table"><thead><tr><th>目标子表</th><th>来源单位</th><th>记录数</th><th>字段</th>'
-    +       '<th>更新时间点</th></tr></thead>'
+    +     '<span class="hsub"> · 共 <b class="num">' + govCache.tbls.length + '</b> 张表</span></div>'
+    +   '<div class="card-b tablewrap" style="padding:0 26px">'
+    +     '<table class="tbl-table"><colgroup><col style="width:18%"><col style="width:28%"><col style="width:16%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:12%"></colgroup>'
+    +       '<thead><tr><th>目标表名称</th><th>业务说明</th><th>来源单位</th><th>记录数(万)</th>'
+    +       '<th>字段数</th><th>更新频率</th><th>最近更新时间</th></tr></thead>'
     +       '<tbody id="tblBody"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="tblPager"></div>'
     + '</div>'
 
-    /* 第二行右：治理质量概览 */
+    /* 第二行左：治理质量概览（结论区） */
     + '<div class="card govqc">'
-    +   '<div class="card-h">' + icon('shield') + '治理质量概览'
-    +     '<span class="extra">规则执行情况</span></div>'
+    +   '<div class="qc-head">' + icon('shield') + '<span class="qc-title">治理质量概览</span></div>'
     +   '<div class="qc-top">'
     +     '<div class="qcm"><span class="ql">规则总数</span><span class="qv num">' + govCache.rules.length + '<em>条</em></span></div>'
     +     '<div class="qcm bad"><span class="ql">执行异常</span><span class="qv num">' + (govCache.rules.length - passCount) + '<em>条</em></span></div>'
     +     '<div class="qcm ok"><span class="ql">执行通过率</span><span class="qv num">' + passRate + '<em>%</em></span></div>'
     +   '</div>'
     +   '<div class="qc-body">' + rtRows + '</div>'
-    +   '<div class="qc-foot"><button class="qc-btn" id="openRules">查看全部规则清单</button></div>'
+    +   '<div class="qc-foot"><button class="qc-link" id="openRules">查看全部规则清单 ›</button></div>'
     + '</div>';
 
   paintUnits(L);
@@ -2321,6 +2664,8 @@ function renderGovern(L){
     govState.page = 1;
     paintUnits(L);
   });
+  const waySel = document.getElementById('waySel');
+  if (waySel) waySel.addEventListener('change', function(){ govState.way = this.value; govState.page = 1; paintUnits(L); });
 
   const pane = document.getElementById('tabGovern');
   pane.onclick = function(e){
@@ -2333,12 +2678,18 @@ function renderGovern(L){
   };
 
   const orBtn = document.getElementById('openRules');
-  if (orBtn) orBtn.onclick = openRuleModal;
+  if (orBtn) orBtn.onclick = function(){ openRuleModal(); };
 
   const rmodal = document.getElementById('ruleModal');
   if (rmodal) rmodal.onclick = function(e){
     if (e.target.closest('.rm-x') || e.target.classList.contains('rm-mask')){
-      rmodal.classList.remove('on'); return;
+      rmodal.classList.remove('on');
+      if (govState.ruleBack != null && govState.ruleBack >= 0){
+        const ti = govState.ruleBack;
+        govState.ruleBack = null;
+        openTargetDrawer(ti);
+      }
+      return;
     }
     const b = e.target.closest('[data-page]');
     if (b && !b.disabled && b.dataset.list === 'rules'){
@@ -2418,6 +2769,8 @@ window.addEventListener('resize', function(){
 function openDrawer(title, html){
   $('#drawerTitle').textContent = title;
   $('#drawerBody').innerHTML = html;
+  const b = document.getElementById('drawerBody');
+  if (b) b.querySelectorAll('.dw-grid dd').forEach(function(d){ d.title = d.textContent.trim(); });
   $('#drawer').classList.add('on');
   $('#drawerMask').classList.add('on');
 }
@@ -2426,16 +2779,22 @@ function closeDrawer(){
   $('#drawerMask').classList.remove('on');
 }
 
+function fieldList(fields, chk){
+  if (!fields || !fields.length) return '<div class="dw-empty">暂无数据</div>';
+  return '<div class="dw-fields">' + fields.map(function(f){
+    return '<div class="fi">' + (chk ? '<i>✓</i>' : '') + '<span title="' + f + '">' + f + '</span></div>';
+  }).join('') + '</div>';
+}
+
 function openRuleDrawer(idx){
   const r = govCache.rules[idx];
   if (!r) return;
   const ok = r[6] === '通过';
   const sub = (SUBTABLES[govState.lib] || []).find(function(s){ return s.n === r[2]; });
   const fields = sub ? sub.fields : [];
-  const chips = fields.map(function(f){ return '<span class="chip">' + f + '</span>'; }).join('');
   openDrawer('规则详情',
       '<div class="dw-title">' + r[0] + '<span class="rtype">' + r[1] + '</span></div>'
-    + '<dl class="dw-grid">'
+    + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>适用表</dt><dd>' + r[2] + '</dd>'
     +   '<dt>所属目录</dt><dd>' + (sub ? sub.src : '—') + '</dd>'
     +   '<dt>适用字段</dt><dd>' + r[3] + '</dd>'
@@ -2443,8 +2802,8 @@ function openRuleDrawer(idx){
     +   '<dt>执行周期</dt><dd>' + r[4] + '</dd>'
     +   '<dt>最近执行</dt><dd>' + r[5] + '</dd>'
     +   '<dt>执行结果</dt><dd class="' + (ok ? 'ok' : 'warn') + '">' + (ok ? '通过' : '发现异常') + '</dd>'
-    + '</dl>'
-    + '<div class="dw-sec"><h4>适用表字段清单（' + fields.length + ' 项）</h4><div class="chips">' + chips + '</div></div>');
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>关联资源 · 适用表字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
 }
 
 function openTargetDrawer(idx){
@@ -2457,40 +2816,45 @@ function openTargetDrawer(idx){
     return '<span class="chip fld"><i>✓</i>' + f + '</span>';
   }).join('');
   const ruleN = govCache.rules.filter(function(r){ return r[2] === t[0]; }).length;
-  openDrawer('目标子表详情',
-      '<div class="dw-title">' + t[0] + '<span class="rtype">治理子表</span></div>'
-    + '<dl class="dw-grid">'
+  openDrawer('目标表详情',
+      '<div class="dw-title">' + t[0] + '<span class="rtype">治理后目标表</span></div>'
+    + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
+    +   '<dt>业务说明</dt><dd class="dsc-dd">' + (t[7] || '—') + '</dd>'
     +   '<dt>来源目录</dt><dd>' + t[6] + '</dd>'
-    +   '<dt>来源单位</dt><dd>' + t[1] + '</dd>'
+    +   '<dt>来源单位</dt><dd>' + (t[1] || '—') + '</dd>'
     +   '<dt>记录数</dt><dd><b>' + String(t[2]).replace('万', '') + '</b><em>万</em></dd>'
     +   '<dt>字段数</dt><dd><b>' + t[3] + '</b><em>项</em></dd>'
     +   '<dt>更新频率</dt><dd>' + t[5] + '</dd>'
     +   '<dt>最近更新</dt><dd>' + t[4] + '</dd>'
-    +   '<dt>命中规则</dt><dd><b>' + ruleN + '</b><em>条</em></dd>'
-    + '</dl>'
-    + '<div class="dw-sec"><h4>治理后字段清单（' + fields.length + ' 项）</h4><div class="chips">' + chips + '</div></div>');
+    +   '<dt>命中规则</dt><dd><b>' + ruleN + '</b><em>条</em><button class="dw-lnk" data-rules="' + t[0] + '">查看规则明细 ›</button></dd>'
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>关联资源 · 治理后字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, true) + '</div>');
 }
 
-function openApiDrawer(idx){
+function openApiDrawer(idx, fromScene){
   const L = LIBS[resState.lib];
   const a = resState.apis[idx];
   if (!L || !a) return;
   const fq = a[8] || '—';
   const fields = a[10] || [];
-  const chips = fields.map(function(f){ return '<span class="chip">' + f + '</span>'; }).join('');
+  const back = (fromScene != null && fromScene >= 0)
+    ? '<button class="dw-back" data-scene="' + fromScene + '">‹ 返回场景详情</button>' : '';
   openDrawer('接口详情',
-      '<div class="dw-title">' + a[0] + '<span class="rtype">' + a[1] + '</span></div>'
-    + '<dl class="dw-grid">'
+      back
+    + '<div class="dw-title">' + a[0] + '<span class="rtype">' + a[1] + '</span></div>'
+    + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>提供单位</dt><dd>' + a[7] + '</dd>'
     +   '<dt>提供方式</dt><dd>' + (a[11] || a[2]) + '</dd>'
     +   '<dt>更新频率</dt><dd>' + fq + '</dd>'
     +   '<dt>更新时间点</dt><dd>' + (GOV_TIME[fq] || '—') + '</dd>'
     +   '<dt>数据字段</dt><dd><b>' + fields.length + '</b><em>项</em></dd>'
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>成效数据</h4><dl class="dw-grid">'
     +   '<dt>当日调用</dt><dd><b>' + a[3] + '</b><em>万次</em></dd>'
     +   '<dt>年度调用</dt><dd><b>' + a[4] + '</b><em>万次</em></dd>'
     +   '<dt>调用单位</dt><dd><b>' + a[5] + '</b><em>个</em></dd>'
-    + '</dl>'
-    + '<div class="dw-sec"><h4>字段清单（' + fields.length + ' 项）</h4><div class="chips">' + chips + '</div></div>');
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>关联资源 · 字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
 }
 
 function openUnitDrawer(idx, libKey){
@@ -2502,21 +2866,20 @@ function openUnitDrawer(idx, libKey){
   const rows = cats.map(function(c, i){
     return '<div class="li link" data-cat="' + i + '" data-unit="' + idx + '" data-lib="' + (libKey || govState.lib) + '"'
       + ' title="点击查看接入字段"><span class="nm">' + c.n + '</span>'
-      + '<span class="meta">' + c.fq + ' · ' + c.f + ' 项字段</span><span class="arw">›</span></div>';
+      + '<span class="meta">' + c.fq + ' · ' + c.f + ' 项字段</span><span class="lnk">查看字段明细</span><span class="arw">›</span></div>';
   }).join('') || '<div class="li"><span class="nm">暂无接入目录</span></div>';
   openDrawer('单位详情',
       '<div class="dw-title">' + u.n + '<span class="rtype">数源单位</span></div>'
-    + '<dl class="dw-grid">'
+    + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>接入目录</dt><dd><b>' + u.d + '</b><em>条</em></dd>'
-    +   '<dt>已接入表</dt><dd><b>' + u.t + '</b><em>张</em></dd>'
     +   '<dt>数据量</dt><dd><b>' + u.v + '</b><em>亿条</em></dd>'
     +   '<dt>接入字段</dt><dd><b>' + u.f + '</b><em>项</em></dd>'
     +   '<dt>提供方式</dt><dd>' + (u.m || '库表') + '</dd>'
     +   '<dt>更新频率</dt><dd>' + (u.freq || '每日') + '</dd>'
     +   '<dt>更新时间点</dt><dd>' + (u.t2 || '—') + '</dd>'
     +   '<dt>更新状态</dt><dd><span class="stag ' + govStatusCls(st) + '"><i></i>' + st + '</span></dd>'
-    + '</dl>'
-    + '<div class="dw-sec"><h4>接入目录清单（' + cats.length + ' 条）</h4><div class="dw-list">' + rows + '</div></div>');
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>关联资源 · 接入目录清单（' + cats.length + ' 条）</h4><div class="dw-list">' + rows + '</div></div>');
 }
 
 function openCatDrawer(libKey, unitIdx, catIdx){
@@ -2536,8 +2899,8 @@ function openCatDrawer(libKey, unitIdx, catIdx){
   if (ap) push(ap[10]);
   subs.forEach(function(s){ push(s.fields); });
   const chipHtml = fs.length
-    ? '<div class="chips">' + fs.map(function(f){ return '<span class="chip fld"><i>✓</i>' + f + '</span>'; }).join('') + '</div>'
-    : '<div class="dw-list"><div class="li"><span class="nm">该目录暂未维护字段明细</span></div></div>';
+    ? fieldList(fs, true)
+    : '<div class="dw-empty">该目录暂未维护字段明细</div>';
   const subRows = subs.map(function(s){
     return '<div class="li"><span class="nm">' + s.n + '</span>'
       + '<span class="meta">' + s.r + ' 万条 · ' + s.fields.length + ' 项</span></div>';
@@ -2545,14 +2908,14 @@ function openCatDrawer(libKey, unitIdx, catIdx){
   openDrawer('接入目录详情',
       '<button class="dw-back" data-back="' + unitIdx + '" data-lib="' + libKey + '">‹ 返回单位详情</button>'
     + '<div class="dw-title">' + c.n + '<span class="rtype">接入目录</span></div>'
-    + '<dl class="dw-grid">'
+    + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>所属单位</dt><dd>' + u.n + '</dd>'
     +   '<dt>更新频率</dt><dd>' + (c.fq || '—') + '</dd>'
-    +   '<dt>字段数</dt><dd>' + fs.length + ' 项</dd>'
-    +   '<dt>关联子表</dt><dd>' + subs.length + ' 张</dd>'
-    + '</dl>'
-    + '<div class="dw-sec"><h4>接入字段清单（' + fs.length + ' 项）</h4>' + chipHtml + '</div>'
-    + (subs.length ? '<div class="dw-sec"><h4>关联治理子表</h4><div class="dw-list">' + subRows + '</div></div>' : ''));
+    +   '<dt>字段数</dt><dd><b>' + fs.length + '</b><em>项</em></dd>'
+    +   '<dt>关联子表</dt><dd><b>' + subs.length + '</b><em>张</em></dd>'
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>关联资源 · 接入字段清单（' + fs.length + ' 项）</h4>' + chipHtml + '</div>'
+    + '<div class="dw-sec"><h4>关联资源 · 治理子表</h4>' + (subs.length ? '<div class="dw-list">' + subRows + '</div>' : '<div class="dw-empty">暂无关联子表</div>') + '</div>');
 }
 
 function openSceneDrawer(idx){
@@ -2572,31 +2935,44 @@ function openSceneDrawer(idx){
     return score(b) - score(a) || parseFloat(b[3]) - parseFloat(a[3]);
   }).slice(0, 3);
   const apiRows = topApis.map(function(a){
-    return '<div class="li"><span class="nm" title="' + a[0] + '">' + a[0] + '</span>'
-      + '<span class="meta">当日 ' + a[3] + ' 万次 · ' + a[6] + '</span></div>';
+    return '<div class="li link" data-api="' + base.indexOf(a) + '" data-fromscene="' + idx + '" title="点击查看接口详情"><span class="nm" title="' + a[0] + '">' + a[0] + '</span>'
+      + '<span class="meta">当日 ' + a[3] + ' 万次 · ' + a[6] + '</span><span class="arw">›</span></div>';
   }).join('');
   const units = L.units.slice().sort(function(a, b){ return parseFloat(b.v) - parseFloat(a.v); })
     .slice(0, Math.min(6, s.depts));
   const unitChips = units.map(function(u){ return '<span class="chip">' + u.n + '</span>'; }).join('');
   openDrawer('场景详情',
       '<div class="dw-title">' + s.n + '<span class="rtype">场景服务</span></div>'
-    + '<dl class="dw-grid">'
+    + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>服务方式</dt><dd>' + s.way + '</dd>'
     +   '<dt>调用部门</dt><dd><b>' + s.depts + '</b><em>个</em></dd>'
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>成效数据</h4><dl class="dw-grid">'
     +   '<dt>累计调用</dt><dd><b>' + s.calls + '</b><em>万次</em></dd>'
     +   '<dt>支撑成效</dt><dd>' + s.eff + '</dd>'
-    + '</dl>'
-    + '<div class="dw-sec"><h4>关联共享接口（示例）</h4><div class="dw-list">' + apiRows + '</div></div>'
-    + '<div class="dw-sec"><h4>主要调用部门</h4><div class="chips">' + unitChips + '</div></div>');
+    + '</dl></div>'
+    + '<div class="dw-sec"><h4>关联资源 · 共享接口（示例）</h4>' + (apiRows ? '<div class="dw-list">' + apiRows + '</div>' : '<div class="dw-empty">暂无关联接口</div>') + '</div>'
+    + '<div class="dw-sec"><h4>关联资源 · 主要调用部门</h4>' + (unitChips ? '<div class="chips">' + unitChips + '</div>' : '<div class="dw-empty">暂无调用部门</div>') + '</div>');
 }
 
 document.addEventListener('click', function(e){
+  const rl = e.target.closest('[data-rules]');
+  if (rl){
+    const ti = govCache.tbls.findIndex(function(t){ return t[0] === rl.dataset.rules; });
+    closeDrawer();
+    govState.ruleBack = ti;
+    openRuleModal(rl.dataset.rules);
+    return;
+  }
   const tg = e.target.closest('[data-target]');
   if (tg){ openTargetDrawer(parseInt(tg.dataset.target, 10)); return; }
   const sc = e.target.closest('[data-scene]');
   if (sc){ openSceneDrawer(parseInt(sc.dataset.scene, 10)); return; }
   const api = e.target.closest('[data-api]');
-  if (api){ openApiDrawer(parseInt(api.dataset.api, 10)); return; }
+  if (api){
+    openApiDrawer(parseInt(api.dataset.api, 10), api.dataset.fromscene != null ? parseInt(api.dataset.fromscene, 10) : -1);
+    return;
+  }
   const back = e.target.closest('[data-back]');
   if (back){ openUnitDrawer(parseInt(back.dataset.back, 10), back.dataset.lib); return; }
   const cat = e.target.closest('[data-cat]');
