@@ -2949,7 +2949,7 @@ function fieldList(fields, chk){
 function openRuleDrawer(idx){
   const r = govCache.rules[idx];
   if (!r) return;
-  const ok = r[6] === '通过';
+  const on = r[6] === '已启用';
   const sub = (SUBTABLES[govState.lib] || []).find(function(s){ return s.n === r[2]; });
   const fields = sub ? sub.fields : [];
   openDrawer('规则详情',
@@ -2960,8 +2960,8 @@ function openRuleDrawer(idx){
     +   '<dt>适用字段</dt><dd>' + r[3] + '</dd>'
     +   '<dt>规则类型</dt><dd>' + r[1] + '</dd>'
     +   '<dt>执行周期</dt><dd>' + r[4] + '</dd>'
-    +   '<dt>最近执行</dt><dd>' + r[5] + '</dd>'
-    +   '<dt>执行结果</dt><dd class="' + (ok ? 'ok' : 'warn') + '">' + (ok ? '通过' : '发现异常') + '</dd>'
+    +   '<dt>严重级别</dt><dd>' + r[5] + '</dd>'
+    +   '<dt>启用状态</dt><dd class="' + (on ? 'ok' : '') + '">' + r[6] + '</dd>'
     + '</dl></div>'
     + '<div class="dw-sec"><h4>关联资源 · 适用表字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
 }
