@@ -1762,6 +1762,31 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .res-top .qcm:first-child{padding-left:0;border-left:0}
 .res-top .qcm:last-child{padding-right:0}
 .res-top .ql{font-weight:500;line-height:1.3}
+
+/* ===== R32：三块指标改卡片样式（居中对齐，等宽平铺，浅蓝底圆角卡片） ===== */
+.govsum .gmetrics{gap:10px;padding:0 20px}
+.govsum .gm{flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:12px 8px;height:auto;background:#F3F8FE;border:1px solid #E6EFF9;border-radius:10px}
+.govsum .gm:first-child,.govsum .gm:last-child{padding:12px 8px;border-left:1px solid #E6EFF9}
+.govsum .gm .gl{font-size:13px;font-weight:500;color:#556B82;text-align:center;white-space:nowrap}
+.govsum .gm .gv{font-size:28px;font-weight:700;color:#0F4C9E;text-align:center;line-height:1.15;letter-spacing:-.3px}
+.govsum .gm .gv em{font-size:13px;font-weight:500;color:#6B7F96;margin-left:2px}
+
+.govqc .qc-top{gap:10px;padding:8px 20px}
+.govqc .qcm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:12px 8px;background:#F3F8FE;border:1px solid #E6EFF9;border-radius:10px}
+.govqc .qcm:first-child,.govqc .qcm:last-child{padding:12px 8px;border-left:1px solid #E6EFF9}
+.govqc .ql{font-size:13px;font-weight:500;color:#556B82;text-align:center;line-height:1.3;white-space:nowrap}
+.govqc .qv{font-size:28px;font-weight:700;color:#17324F;text-align:center;line-height:1.05;letter-spacing:-.4px}
+.govqc .qv em{font-size:13px;font-weight:500;color:#6B7F96;margin-left:2px}
+
+.res-top{gap:10px;padding:8px 20px}
+.res-top .qcm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:12px 8px;background:#F3F8FE;border:1px solid #E6EFF9;border-radius:10px}
+.res-top .qcm:first-child,.res-top .qcm:last-child{padding:12px 8px;border-left:1px solid #E6EFF9}
+.res-top .ql{font-size:13px;font-weight:500;color:#556B82;text-align:center;line-height:1.3;white-space:nowrap}
+.res-top .qv{font-size:28px;font-weight:700;color:#17324F;text-align:center;line-height:1.05;letter-spacing:-.4px}
+.res-top .qv em{font-size:13px;font-weight:500;color:#6B7F96;margin-left:2px}
 </style>
 </head>
 <body>
@@ -2682,6 +2707,20 @@ function isGenericField(f){
   return false;
 }
 
+/* R32：治理入库量按数源部门分摊 —— 以各部门接入量为基准按交替系数增减（有增有减），合计归一化到 cs.gov，与顶部治理后数据量同源 */
+function unitGovList(L){
+  const cs = classStats(L);
+  const list = L.units.map(function(u, i){
+    const acc = yi2wan(u.v);
+    const f = 1 + (i % 2 === 0 ? 1 : -1) * (0.02 + (hashStr(L.key + '|ugov|' + u.n) % 7) / 100);
+    return { u:u, acc:acc, raw:acc * f };
+  });
+  const sum = list.reduce(function(a, x){ return a + x.raw; }, 0) || 1;
+  list.forEach(function(x){ x.gov = x.raw * cs.gov / sum; });
+  list.sort(function(a, b){ return b.gov - a.gov; });
+  return list;
+}
+
 function classStats(L){
   const tax = TAXONOMY[L.key] || [];
   const pre = L.key + '|';
@@ -2815,7 +2854,7 @@ function renderResource(L){
     +   '<div class="card-h">' + icon('org') + '今日调用明细</div>'
     +   '<div class="card-b tablewrap" style="padding:0">'
     +     '<table class="call-table call6" data-renumber="1"><thead><tr><th class="seq">序号</th><th data-si="1">场景名称</th><th data-si="2">调用接口名称</th>'
-    +       '<th data-si="3">所属目录</th><th data-si="4">调用次数（万次）</th><th data-si="5">调用单位</th></tr></thead>'
+    +       '<th data-si="3">数据目录</th><th data-si="4">调用次数（万次）</th><th data-si="5">调用单位</th></tr></thead>'
     +       '<tbody id="callBody2"></tbody></table>'
     +   '</div>'
     +   '<div class="pager" id="callPager2"></div>'
@@ -3063,10 +3102,10 @@ function unitCard(u){
   return '<div class="unit">'
     + '<div class="unit-h"><span class="ui">' + icon('org') + '</span><span class="un">' + u.n + '</span></div>'
     + '<div class="um">'
-    +   '<div><div class="k">接入目录</div><div class="v num">' + u.d + '<em>条</em></div></div>'
+    +   '<div><div class="k">数据目录</div><div class="v num">' + u.d + '<em>条</em></div></div>'
     +   '<div><div class="k">已接入表</div><div class="v num">' + u.t + '<em>张</em></div></div>'
-    +   '<div><div class="k">数据量</div><div class="v num">' + u.v + '<em>亿条</em></div></div>'
-    +   '<div><div class="k">接入字段</div><div class="v num">' + u.f + '<em>项</em></div></div>'
+    +   '<div><div class="k">接入数据量</div><div class="v num">' + u.v + '<em>亿条</em></div></div>'
+    +   '<div><div class="k">数据项</div><div class="v num">' + u.f + '<em>项</em></div></div>'
     + '</div></div>';
 }
 
@@ -3743,14 +3782,12 @@ function openRuleDrawer(idx, target){
       '<div class="dw-title">' + r[0] + '<span class="rtype">' + r[1] + '</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>适用表</dt><dd>' + r[2] + '</dd>'
-    +   '<dt>所属目录</dt><dd>' + (sub ? sub.src : '—') + '</dd>'
+    +   '<dt>数据目录</dt><dd>' + (sub ? sub.src : '—') + '</dd>'
     +   '<dt>适用字段</dt><dd>' + r[3] + '</dd>'
     +   '<dt>规则类型</dt><dd>' + r[1] + '</dd>'
     +   '<dt>执行周期</dt><dd>' + r[4] + '</dd>'
-    +   '<dt>严重级别</dt><dd>' + r[5] + '</dd>'
-    +   '<dt>启用状态</dt><dd class="' + (on ? 'ok' : '') + '">' + r[6] + '</dd>'
     + '</dl></div>'
-    + '<div class="dw-sec"><h4>关联资源 · 适用表字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
+    + '<div class="dw-sec"><h4>关联资源 · 适用表数据项清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
 }
 
 function openTargetDrawer(idx, target){
@@ -3768,15 +3805,15 @@ function openTargetDrawer(idx, target){
       '<div class="dw-title">' + t[0] + '<span class="rtype">治理后目标表</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>业务说明</dt><dd class="dsc-dd">' + (t[7] || '—') + '</dd>'
-    +   '<dt>来源目录</dt><dd>' + t[6] + '</dd>'
-    +   '<dt>来源单位</dt><dd>' + (t[1] || '—') + '</dd>'
+    +   '<dt>数据目录</dt><dd>' + t[6] + '</dd>'
+    +   '<dt>数源部门</dt><dd>' + (t[1] || '—') + '</dd>'
     +   '<dt>记录数</dt><dd><b>' + rp.v + '</b><em>' + rp.u + '</em></dd>'
-    +   '<dt>字段数</dt><dd><b>' + t[3] + '</b><em>项</em></dd>'
+    +   '<dt>数据项</dt><dd><b>' + t[3] + '</b><em>项</em></dd>'
     +   '<dt>更新频率</dt><dd>' + t[5] + '</dd>'
-    +   '<dt>最近更新</dt><dd>' + t[4] + '</dd>'
+    +   '<dt>更新时点</dt><dd>' + t[4] + '</dd>'
     +   '<dt>命中规则</dt><dd><b>' + ruleN + '</b><em>条</em><button class="dw-lnk" data-rules="' + t[0] + '">查看规则明细 ›</button></dd>'
     + '</dl></div>'
-    + '<div class="dw-sec"><h4>关联资源 · 治理后字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, true) + '</div>');
+    + '<div class="dw-sec"><h4>关联资源 · 治理后数据项清单（' + fields.length + ' 项）</h4>' + fieldList(fields, true) + '</div>');
 }
 
 function openApiDrawer(idx, fromScene, target){
@@ -3788,18 +3825,18 @@ function openApiDrawer(idx, fromScene, target){
   showDetail(target, '接口详情',
       '<div class="dw-title">' + a[0] + '<span class="rtype">' + a[1] + '</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
-    +   '<dt>提供单位</dt><dd>' + a[6] + '</dd>'
+    +   '<dt>数源部门</dt><dd>' + a[6] + '</dd>'
     +   '<dt>提供方式</dt><dd>' + (a[2] || a[11] || '库表') + '</dd>'
     +   '<dt>更新频率</dt><dd>' + fq + '</dd>'
-    +   '<dt>更新时间点</dt><dd>' + (a[12] || govTime(fq)) + '</dd>'
-    +   '<dt>数据字段</dt><dd><b>' + fields.length + '</b><em>项</em></dd>'
+    +   '<dt>更新时点</dt><dd>' + (a[12] || govTime(fq)) + '</dd>'
+    +   '<dt>数据项</dt><dd><b>' + fields.length + '</b><em>项</em></dd>'
     + '</dl></div>'
     + '<div class="dw-sec"><h4>成效数据</h4><dl class="dw-grid">'
     +   '<dt>当日调用</dt><dd><b>' + a[3] + '</b><em>万次</em></dd>'
     +   '<dt>年度调用</dt><dd><b>' + a[4] + '</b><em>万次</em></dd>'
     +   '<dt>调用单位</dt><dd><b>' + a[5] + '</b><em>个</em></dd>'
     + '</dl></div>'
-    + '<div class="dw-sec"><h4>关联资源 · 字段清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
+    + '<div class="dw-sec"><h4>关联资源 · 数据项清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
 }
 
 function openUnitDrawer(idx, libKey, target){
@@ -3811,21 +3848,21 @@ function openUnitDrawer(idx, libKey, target){
   const vp = { v:fmtWan(yi2wan(u.v)), u:'万条' };
   const rows = cats.map(function(c, i){
     return '<div class="li link" data-cat="' + i + '" data-unit="' + idx + '" data-lib="' + (libKey || govState.lib) + '"'
-      + ' title="点击查看接入字段"><span class="nm">' + c.n + '</span>'
+      + ' title="点击查看数据项"><span class="nm">' + c.n + '</span>'
       + '<span class="meta">' + c.fq + ' · ' + c.f + ' 项字段</span><span class="lnk">查看字段明细</span><span class="arw">›</span></div>';
-  }).join('') || '<div class="li"><span class="nm">暂无接入目录</span></div>';
+  }).join('') || '<div class="li"><span class="nm">暂无数据目录</span></div>';
   showDetail(target, '单位详情',
-      '<div class="dw-title">' + u.n + '<span class="rtype">数源单位</span></div>'
+      '<div class="dw-title">' + u.n + '<span class="rtype">数源部门</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
-    +   '<dt>接入目录</dt><dd><b>' + u.d + '</b><em>条</em></dd>'
-    +   '<dt>数据量</dt><dd><b>' + vp.v + '</b><em>' + vp.u + '</em></dd>'
-    +   '<dt>接入字段</dt><dd><b>' + u.f + '</b><em>项</em></dd>'
+    +   '<dt>数据目录</dt><dd><b>' + u.d + '</b><em>条</em></dd>'
+    +   '<dt>接入数据量</dt><dd><b>' + vp.v + '</b><em>' + vp.u + '</em></dd>'
+    +   '<dt>数据项</dt><dd><b>' + u.f + '</b><em>项</em></dd>'
     +   '<dt>提供方式</dt><dd>' + (u.m || '库表') + '</dd>'
     +   '<dt>更新频率</dt><dd>' + (u.freq || '每日') + '</dd>'
-    +   '<dt>更新时间点</dt><dd>' + (u.t2 || '—') + '</dd>'
+    +   '<dt>更新时点</dt><dd>' + (u.t2 || '—') + '</dd>'
     +   '<dt>更新状态</dt><dd><span class="stag ' + govStatusCls(st) + '"><i></i>' + st + '</span></dd>'
     + '</dl></div>'
-    + '<div class="dw-sec"><h4>关联资源 · 接入目录清单（' + cats.length + ' 条）</h4><div class="dw-list">' + rows + '</div></div>');
+    + '<div class="dw-sec"><h4>关联资源 · 数据目录清单（' + cats.length + ' 条）</h4><div class="dw-list">' + rows + '</div></div>');
 }
 
 function openCatDrawer(libKey, unitIdx, catIdx, target){
@@ -3852,15 +3889,15 @@ function openCatDrawer(libKey, unitIdx, catIdx, target){
     return '<div class="li"><span class="nm">' + s.n + '</span>'
       + '<span class="meta">' + sp.v + ' ' + sp.u + ' · ' + s.fields.length + ' 项</span></div>';
   }).join('');
-  showDetail(target, '接入目录详情',
-      '<div class="dw-title">' + c.n + '<span class="rtype">接入目录</span></div>'
+  showDetail(target, '数据目录详情',
+      '<div class="dw-title">' + c.n + '<span class="rtype">数据目录</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
-    +   '<dt>所属单位</dt><dd>' + u.n + '</dd>'
+    +   '<dt>数源部门</dt><dd>' + u.n + '</dd>'
     +   '<dt>更新频率</dt><dd>' + (c.fq || '—') + '</dd>'
-    +   '<dt>字段数</dt><dd><b>' + fs.length + '</b><em>项</em></dd>'
+    +   '<dt>数据项</dt><dd><b>' + fs.length + '</b><em>项</em></dd>'
     +   '<dt>关联子表</dt><dd><b>' + subs.length + '</b><em>张</em></dd>'
     + '</dl></div>'
-    + '<div class="dw-sec"><h4>关联资源 · 接入字段清单（' + fs.length + ' 项）</h4>' + chipHtml + '</div>'
+    + '<div class="dw-sec"><h4>关联资源 · 数据项清单（' + fs.length + ' 项）</h4>' + chipHtml + '</div>'
     + '<div class="dw-sec"><h4>关联资源 · 治理子表</h4>' + (subs.length ? '<div class="dw-list">' + subRows + '</div>' : '<div class="dw-empty">暂无关联子表</div>') + '</div>');
 }
 
@@ -3921,12 +3958,12 @@ function lkSec(title, rows, empty){
 function openDirDrawer(libKey, dirKey, target){
   const L = LIBS[libKey], fs = DOC_FIELDS[dirKey] || [], p = dirKey.split('|');
   const u = L ? L.units.find(function(x){ return x.n === p[2]; }) : null;
-  showDetail(target, '接入目录详情',
+  showDetail(target, '数据目录详情',
       '<div class="dw-title">' + p[1] + '<span class="rtype">' + p[2] + '</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
     +   '<dt>所属库</dt><dd>' + (L ? L.name : libKey) + '</dd>'
     +   '<dt>数源部门</dt><dd>' + p[2] + '</dd>'
-    +   '<dt>字段数</dt><dd><b>' + fs.length + '</b><em>项</em></dd>'
+    +   '<dt>数据项</dt><dd><b>' + fs.length + '</b><em>项</em></dd>'
     +   (u ? '<dt>提供方式</dt><dd>' + (u.m || '库表') + '</dd><dt>更新频率</dt><dd>' + (u.freq || '每日') + '</dd>' : '')
     + '</dl></div>'
     + '<div class="dw-sec"><h4>关联资源 · 数据项清单（' + fs.length + ' 项）</h4>' + fieldList(fs, true) + '</div>');
@@ -3992,14 +4029,14 @@ function buildMidSpec(kind, ctx){
 
   if (kind === 'dept'){
     return { title:'数源部门清单', note:'共 ' + L.units.length + ' 家单位',
-      cols:[C('序号','c','8%'),C('数源部门','l','42%'),C('数据目录(条)','r','16%'),C('数据量(万条)','r','18%'),C('数据项(项)','r','16%')],
-      rows:L.units.map(function(u,i){ return { cells:[i+1, mEsc(u.n), u.d, fmtWan(yi2wan(u.v)), u.f], act:uAct(u) }; }) };
+      cols:[C('序号','c','10%'),C('数源部门','l','90%')],
+      rows:L.units.map(function(u,i){ return { cells:[i+1, mEsc(u.n)], act:uAct(u) }; }) };
   }
   if (kind === 'accvol'){
     const list = L.units.slice().sort(function(a,b){ return parseFloat(b.v) - parseFloat(a.v); });
-    return { title:'接入数据量构成', note:'共 ' + list.length + ' 家单位 · 合计 ' + fmtWan(accWan(L)) + ' 万条',
-      cols:[C('序号','c','8%'),C('单位名称','l','52%'),C('数据量(万条)','r','22%'),C('接入目录(条)','r','18%')],
-      rows:list.map(function(u,i){ return { cells:[i+1, mEsc(u.n), fmtWan(yi2wan(u.v)), u.d], act:uAct(u) }; }) };
+    return { title:'接入数据量构成（按数源部门）', note:'共 ' + list.length + ' 家单位 · 合计 ' + fmtWan(accWan(L)) + ' 万条',
+      cols:[C('序号','c','10%'),C('数源部门','l','58%'),C('数据量(万条)','r','32%')],
+      rows:list.map(function(u,i){ return { cells:[i+1, mEsc(u.n), fmtWan(yi2wan(u.v))], act:uAct(u) }; }) };
   }
   if (kind === 'dirs'){
     return { title:'数据目录清单', note:'共 ' + dirList.length + ' 条目录',
@@ -4009,15 +4046,19 @@ function buildMidSpec(kind, ctx){
   }
   if (kind === 'items'){
     const cs = classStats(L);
-    return { title:'数据项构成（按数据分类）', note:'共 ' + cs.rows.length + ' 类 · 合计 ' + totalItems(L) + ' 项',
-      cols:[C('序号','c','8%'),C('分类代码','c','14%'),C('类目分类','l','44%'),C('数据项(项)','r','34%')],
-      rows:cs.rows.map(function(r,i){ return { cells:[i+1, mEsc(r.code), mEsc(r.name), r.items] }; }) };
+    const sumF = L.units.reduce(function(a, u){ return a + u.f; }, 0);
+    const list = L.units.slice().sort(function(a, b){ return b.f - a.f; });
+    return { title:'数据项构成（按数源部门）',
+      note:'共 ' + list.length + ' 家单位 · 合计 ' + sumF + ' 项（公共数据通用字段 ' + cs.generic + ' 项不属具体部门）',
+      cols:[C('序号','c','10%'),C('数源部门','l','58%'),C('数据项(项)','r','32%')],
+      rows:list.map(function(u,i){ return { cells:[i+1, mEsc(u.n), u.f], act:uAct(u) }; }) };
   }
   if (kind === 'govvol'){
     const cs = classStats(L);
-    return { title:'治理入库数据量构成（按数据分类）', note:'共 ' + cs.rows.length + ' 类 · 合计 ' + fmtWan(cs.gov) + ' 万条',
-      cols:[C('序号','c','8%'),C('分类代码','c','14%'),C('类目分类','l','44%'),C('入库数据量(万条)','r','34%')],
-      rows:cs.rows.map(function(r,i){ return { cells:[i+1, mEsc(r.code), mEsc(r.name), fmtWan(r.gov)] }; }) };
+    const list = unitGovList(L);
+    return { title:'治理入库数据量构成（按数源部门）', note:'共 ' + list.length + ' 家单位 · 合计 ' + fmtWan(cs.gov) + ' 万条',
+      cols:[C('序号','c','10%'),C('数源部门','l','58%'),C('入库数据量(万条)','r','32%')],
+      rows:list.map(function(x,i){ return { cells:[i+1, mEsc(x.u.n), fmtWan(x.gov)], act:uAct(x.u) }; }) };
   }
   if (kind === 'cats'){
     const tax = TAXONOMY[k] || [];
@@ -4053,14 +4094,14 @@ function buildMidSpec(kind, ctx){
     if (!row) return null;
     if (kind === 'class'){
       return { title:row.code + ' ' + row.name + ' · 类目明细', note:'二级分类（' + row.subDetail.length + ' 类）',
-        cols:[C('序号','c','8%'),C('二级类目','l','60%'),C('目录数(条)','r','16%'),C('字段数(项)','r','16%')],
+        cols:[C('序号','c','8%'),C('二级类目','l','60%'),C('目录数(条)','r','16%'),C('数据项(项)','r','16%')],
         rows:row.subDetail.map(function(s,i){ return { cells:[i+1, mEsc(s.n), s.dirs ? s.dirs.length : '—', s.fields],
           act:' class="link" data-lk="subclass" data-lib="' + k + '" data-code="' + row.code + '" data-sub="' + mEsc(s.n) + '"' }; }) };
     }
     const sd = row.subDetail.find(function(s){ return s.n === d.sub; });
     if (sd && sd.dirs && sd.dirs.length){
       return { title:row.name + ' · ' + (sd ? sd.n : d.sub), note:'目录清单（' + sd.dirs.length + ' 条）',
-        cols:[C('序号','c','8%'),C('数据目录','l','54%'),C('数源部门','l','24%'),C('字段数(项)','r','14%')],
+        cols:[C('序号','c','8%'),C('数据目录','l','54%'),C('数源部门','l','24%'),C('数据项(项)','r','14%')],
         rows:sd.dirs.map(function(x,i){ return { cells:[i+1, mEsc(x.dir), mEsc(x.unit), x.fields.length], act:dAct(x.key) }; }) };
     }
     return { title:row.name + ' · ' + (sd ? sd.n : d.sub), note:'通用字段清单',
@@ -4076,7 +4117,7 @@ function buildMidSpec(kind, ctx){
   if (kind === 'rulefields'){
     const fs = ruleFieldByTable(L);
     return { title:'规则覆盖数据项（按目标表）', note:'共 ' + ruleFieldCount(L) + ' 项字段 · ' + fs.length + ' 张表',
-      cols:[C('序号','c','10%'),C('目标表','l','56%'),C('覆盖字段数(项)','r','34%')],
+      cols:[C('序号','c','10%'),C('目标表','l','56%'),C('覆盖数据项(项)','r','34%')],
       rows:fs.map(function(x,i){ return { cells:[i+1, mEsc('表'+x.t), x.f] }; }) };
   }
   if (kind === 'rulerpert'){
@@ -4143,30 +4184,41 @@ function openLookup(kind, libKey, el){
 
   if (kind === 'dept'){
     title = '数源部门清单';
-    body = lkSec('共 ' + L.units.length + ' 家单位', unitRows(L.units));
+    body = lkSec('共 ' + L.units.length + ' 家单位', L.units.map(function(u){
+      return { n:u.n, act:' data-lk="unit" data-lib="' + k + '" data-i="' + L.units.indexOf(u) + '"' };
+    }));
   }
   if (kind === 'dirs'){
     title = '数据目录清单';
     body = lkSec('共 ' + dirList.length + ' 条目录', dirRows(dirList));
   }
   if (kind === 'accvol'){
-    title = '接入数据量构成';
+    title = '接入数据量构成（按数源部门）';
     const list = L.units.slice().sort(function(a, b){ return parseFloat(b.v) - parseFloat(a.v); });
     body = lkSec('共 ' + list.length + ' 家单位 · 合计 ' + fmtWan(accWan(L)) + ' 万条',
       list.map(function(u){
-        return { n:u.n, meta:fmtWan(yi2wan(u.v)) + ' 万条 · ' + u.d + ' 条目录',
+        return { n:u.n, meta:fmtWan(yi2wan(u.v)) + ' 万条',
           act:' data-lk="unit" data-lib="' + k + '" data-i="' + L.units.indexOf(u) + '"' };
       }));
   }
   if (kind === 'items'){
-    title = '数据项构成（按数据分类）';
-    body = lkSec('共 ' + cs.rows.length + ' 类 · 合计 ' + totalItems(L) + ' 项',
-      cs.rows.map(function(r){ return { n:r.code + ' ' + r.name, meta:r.items + ' 项' }; }));
+    title = '数据项构成（按数源部门）';
+    const sumF = L.units.reduce(function(a, u){ return a + u.f; }, 0);
+    const list = L.units.slice().sort(function(a, b){ return b.f - a.f; });
+    body = lkSec('共 ' + list.length + ' 家单位 · 合计 ' + sumF + ' 项（公共数据通用字段 ' + cs.generic + ' 项不属具体部门）',
+      list.map(function(u){
+        return { n:u.n, meta:u.f + ' 项',
+          act:' data-lk="unit" data-lib="' + k + '" data-i="' + L.units.indexOf(u) + '"' };
+      }));
   }
   if (kind === 'govvol'){
-    title = '治理入库数据量构成（按数据分类）';
-    body = lkSec('共 ' + cs.rows.length + ' 类 · 合计 ' + fmtWan(cs.gov) + ' 万条',
-      cs.rows.map(function(r){ return { n:r.code + ' ' + r.name, meta:fmtWan(r.gov) + ' 万条' }; }));
+    title = '治理入库数据量构成（按数源部门）';
+    const list = unitGovList(L);
+    body = lkSec('共 ' + list.length + ' 家单位 · 合计 ' + fmtWan(cs.gov) + ' 万条',
+      list.map(function(x){
+        return { n:x.u.n, meta:fmtWan(x.gov) + ' 万条',
+          act:' data-lk="unit" data-lib="' + k + '" data-i="' + L.units.indexOf(x.u) + '"' };
+      }));
   }
   if (kind === 'cats'){
     title = '分类类别清单';
@@ -4289,7 +4341,7 @@ function openLookup(kind, libKey, el){
       + '<div class="dw-sec first"><h4>调用信息</h4><dl class="dw-grid">'
       +   '<dt>场景名称</dt><dd>' + (sc ? sc.n : '—') + '</dd>'
       +   '<dt>调用接口</dt><dd>' + (c ? c.api : '—') + '</dd>'
-      +   '<dt>所属目录</dt><dd>' + (c ? c.dir : '—') + '</dd>'
+      +   '<dt>数据目录</dt><dd>' + (c ? c.dir : '—') + '</dd>'
       +   '<dt>调用次数</dt><dd><b>' + (c ? c.v.toFixed(2) : '—') + '</b><em>万次</em></dd>'
       +   '<dt>调用单位</dt><dd>' + (c ? c.unit : '—') + '</dd>'
       +   (sc ? '<dt>服务方式</dt><dd>' + sc.way + '</dd><dt>年度调用</dt><dd><b>' + fmtWan(sc.year) + '</b><em>万次</em></dd>' : '')
