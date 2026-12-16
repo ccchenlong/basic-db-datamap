@@ -1301,6 +1301,10 @@ td.unit{border:0;border-radius:0;background:transparent;padding:7px 6px}
 .acard .aname2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .aval2{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .acard .aval2 em{font-size:11px;font-weight:400;color:#8C9EB3;margin-left:0;flex:none}
+/* ===== R29：年度调用 TOP5 标题与卡片之间补顶部留白（原 card-b padding-top:0 贴太近） ===== */
+.annual .card-b{padding-top:12px !important}
+
+
 
 /* 三.1 全站表格对齐：数值列右对齐 / 文本列左对齐 */
 .scene-table th,.scene-table td,.call-table th,.call-table td,
@@ -1751,6 +1755,13 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .mpager button.pg.on{background:#1677FF;border-color:#1677FF;color:#fff}
 .mpager button:disabled{color:#C3CFDD;border-color:#EEF3FA;cursor:default}
 .mpager .mpg-more{color:#B3C0CF}
+
+/* ===== R30：治理成果三项指标(res-top)对齐治理概览(qc-top)规范（末尾覆盖） ===== */
+.res-top{gap:10px;padding:8px 20px}
+.res-top .qcm{padding:0 16px;border-left:1px solid #EAF1F9;align-items:center}
+.res-top .qcm:first-child{padding-left:0;border-left:0}
+.res-top .qcm:last-child{padding-right:0}
+.res-top .ql{font-weight:500;line-height:1.3}
 </style>
 </head>
 <body>
