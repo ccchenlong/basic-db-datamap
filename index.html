@@ -1594,8 +1594,8 @@ th.seq,td.seq{text-align:center !important}
 .res-table .dim{color:#AEBBC9;font-weight:400}
 
 /* 数值反查点击热区 */
-.lkval{cursor:pointer;border-bottom:1px dashed rgba(22,119,255,.42);transition:color .15s,border-color .15s}
-.lkval:hover{color:#1677FF;border-bottom-color:#1677FF}
+.lkval{cursor:pointer;transition:color .15s,border-color .15s}
+.lkval:hover{color:#1677FF}
 .lkrow{cursor:pointer}
 .class-table tbody tr.lkrow:hover td,.call-table tbody tr.lkrow:hover td,
 .res-table tbody tr.lkrow:hover td{background:#F1F8FF}
@@ -1632,7 +1632,7 @@ th.seq,td.seq{text-align:center !important}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mid-table tbody tr:nth-child(even) td{background:#FBFDFF}
 .mid-table .mt-c{text-align:center}.mid-table .mt-l{text-align:left}
-.mid-table .mt-r{text-align:right;padding-right:18px;color:#0F4C9E;font-weight:600}
+.mid-table .mt-r{text-align:right;padding-right:34px;color:#0F4C9E;font-weight:600}
 .mid-table tbody tr.link{cursor:pointer}
 .mid-table tbody tr.link:hover td{background:#F1F8FF}
 
@@ -1718,6 +1718,19 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .ovband .ov-item .l{color:#556B82}
 .govsum .gm .gl,.govqc .ql,.res-top .ql{color:#556B82}
 .ov-item .v em,.govsum .gm .gv em,.govqc .qv em,.res-top .qv em{color:#6B7F96}
+
+/* ===== R24：指标去虚线 + 中间弹窗数值靠中 + 规则弹窗列宽归位 ===== */
+/* 1. 指标数值统一去下划虚线（覆盖任何历史残留，保留手型/hover 变色） */
+.lkval,.lkval:hover{border-bottom:none !important}
+/* 2. 中间弹窗数值列：右对齐，离右边缘留白（往中间靠） */
+.mid-table .mt-r{padding-right:34px !important}
+/* 3. 规则清单弹窗 6 列列宽归位（覆盖 841/1207/1427/1472 四处错乱定义） */
+#ruleModal .rule-table th:nth-child(1),#ruleModal .rule-table td:nth-child(1){width:6% !important}
+#ruleModal .rule-table th:nth-child(2),#ruleModal .rule-table td:nth-child(2){width:32% !important}
+#ruleModal .rule-table th:nth-child(3),#ruleModal .rule-table td:nth-child(3){width:12% !important}
+#ruleModal .rule-table th:nth-child(4),#ruleModal .rule-table td:nth-child(4){width:18% !important}
+#ruleModal .rule-table th:nth-child(5),#ruleModal .rule-table td:nth-child(5){width:22% !important}
+#ruleModal .rule-table th:nth-child(6),#ruleModal .rule-table td:nth-child(6){width:10% !important}
 </style>
 </head>
 <body>
