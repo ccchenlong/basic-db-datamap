@@ -1624,7 +1624,7 @@ th.seq,td.seq{text-align:center !important}
 .mid-modal .dw-list .li{font-size:14px;padding:10px 6px}
 .mid-modal .dw-grid{grid-template-columns:96px 1fr}
 .mt-note{margin:0 0 12px;font-size:12.5px;color:#8C9EB3}
-.mt-wrap{max-height:56vh;overflow:auto;border:1px solid #EEF4FB;border-radius:10px}
+.mt-wrap{border:1px solid #EEF4FB;border-radius:10px}
 .mid-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:13.5px}
 .mid-table th{position:sticky;top:0;background:#F7FAFE;color:#5F7791;font-weight:600;font-size:12.5px;
   padding:10px 12px;border-bottom:1px solid #E6F0FC;white-space:nowrap}
@@ -1736,8 +1736,21 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .govsum .gmetrics{padding-top:14px !important}
 
 /* ===== R27：规则清单弹窗列宽贴合内容（消除规则名称/适用字段虚胖留白） ===== */
-.mid-table.mid-fit{width:fit-content;max-width:100%}
+.mid-table.mid-fit{width:100%;table-layout:fixed}
 .mid-table.mid-fit th,.mid-table.mid-fit td{white-space:nowrap}
+.mid-table.mid-fit th:nth-child(1),.mid-table.mid-fit td:nth-child(1){width:10%}
+.mid-table.mid-fit th:nth-child(2),.mid-table.mid-fit td:nth-child(2){width:38%}
+.mid-table.mid-fit th:nth-child(3),.mid-table.mid-fit td:nth-child(3){width:24%}
+.mid-table.mid-fit th:nth-child(4),.mid-table.mid-fit td:nth-child(4){width:28%}
+
+/* ===== R28：弹窗列表分页控件（常显，独立于主页面悬浮 .pager） ===== */
+.mpager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px 0;font-size:12.5px;color:#5E7791}
+.mpager .mpg-btns{display:flex;align-items:center;gap:8px}
+.mpager button{min-width:28px;height:26px;padding:0 8px;border:1px solid #E6EEF8;border-radius:6px;background:#fff;color:#3C5876;font-size:12.5px;font-family:inherit;cursor:pointer}
+.mpager button:hover:not(:disabled){border-color:#C9DFF7;color:#1677FF}
+.mpager button.pg.on{background:#1677FF;border-color:#1677FF;color:#fff}
+.mpager button:disabled{color:#C3CFDD;border-color:#EEF3FA;cursor:default}
+.mpager .mpg-more{color:#B3C0CF}
 </style>
 </head>
 <body>
@@ -3674,6 +3687,7 @@ function closeMidModal(){
   $('#midModal').classList.remove('on');
   $('#midMask').classList.remove('on');
   if (typeof detailStack !== 'undefined') detailStack.mid.length = 0;
+  midPagerState = null;
 }
 /* 下钻历史栈：两个弹窗各自维护，showDetail 统一压栈，goBack 逐级返回 */
 const detailStack = { mid:[], drawer:[] };
@@ -3908,20 +3922,52 @@ function openDirDrawer(libKey, dirKey, target){
 }
 
 
-/* 中间弹窗：单列表格渲染（表头带单位，行内只数值） */
+/* 中间弹窗：单列表格渲染（表头带单位，行内只数值）+ 分页 */
 function mEsc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let midPagerState = null; /* {title,cols,rows,note,fit,per,page} */
+function midPagerBtns(p, pages){
+  let h = '<button data-mpg="' + (p-1) + '"' + (p===1?' disabled':'') + '>上一页</button>';
+  const start = Math.max(1, Math.min(p-2, pages-4));
+  const end = Math.min(pages, start+4);
+  if (start > 1) h += '<button data-mpg="1">1</button>' + (start>2?'<span class="mpg-more">…</span>':'');
+  for (let i=start;i<=end;i++) h += '<button class="pg' + (i===p?' on':'') + '" data-mpg="' + i + '">' + i + '</button>';
+  if (end < pages) h += (end<pages-1?'<span class="mpg-more">…</span>':'') + '<button data-mpg="' + pages + '">' + pages + '</button>';
+  h += '<button data-mpg="' + (p+1) + '"' + (p===pages?' disabled':'') + '>下一页</button>';
+  return h;
+}
 function midTable(cols, rows, note, opt){
+  opt = opt || {};
+  const per = opt.per || 0, page = opt.page || 1;
+  let view = rows, pagerHtml = '';
+  if (per > 0 && rows.length > per){
+    const pages = Math.ceil(rows.length / per);
+    const p = Math.max(1, Math.min(page, pages));
+    const start = (p - 1) * per;
+    view = rows.slice(start, start + per);
+    pagerHtml = '<div class="mpager"><span class="mpg-info">第 ' + (start+1) + '–' + Math.min(start+per, rows.length) + ' / 共 ' + rows.length + ' 条</span>'
+      + '<span class="mpg-btns">' + midPagerBtns(p, pages) + '</span></div>';
+  }
   const th = cols.map(function(c){
     return '<th class="mt-' + (c.a || 'l') + '">' + c.t + '</th>';
   }).join('');
-  const tr = rows.map(function(r){
+  const tr = view.map(function(r){
     return '<tr' + (r.act || '') + '>' + r.cells.map(function(v, i){
       return '<td class="mt-' + (cols[i].a || 'l') + '">' + v + '</td>';
     }).join('') + '</tr>';
   }).join('');
-  const cls = 'mid-table' + (opt && opt.fit ? ' mid-fit' : '');
+  const cls = 'mid-table' + (opt.fit ? ' mid-fit' : '');
   return (note ? '<p class="mt-note">' + note + '</p>' : '')
-    + '<div class="mt-wrap"><table class="' + cls + '"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>';
+    + '<div class="mt-wrap"><table class="' + cls + '"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>'
+    + pagerHtml;
+}
+function midPageGo(p){
+  if (!midPagerState) return;
+  midPagerState.page = p;
+  const body = document.getElementById('midBody');
+  const bb = body ? body.querySelector('.dw-goback') : null;
+  const back = bb ? bb.outerHTML : '';
+  const st = midPagerState;
+  body.innerHTML = back + midTable(st.cols, st.rows, st.note, {fit:st.fit, per:st.per, page:p});
 }
 
 function buildMidSpec(kind, ctx){
@@ -4241,13 +4287,20 @@ function openLookup(kind, libKey, el){
   }
   if (target === 'mid'){
     const spec = buildMidSpec(kind, { L:L, k:k, base:base, cs:cs, q:q, dirList:dirList, d:d });
-    if (spec){ showDetail('mid', spec.title, midTable(spec.cols, spec.rows, spec.note, {fit:spec.fit})); return; }
+    if (spec){
+      const per = (kind === 'rulestotal' || kind === 'ruletype') ? 8 : 10;
+      midPagerState = { title:spec.title, cols:spec.cols, rows:spec.rows, note:spec.note, fit:!!spec.fit, per:per, page:1 };
+      showDetail('mid', spec.title, midTable(spec.cols, spec.rows, spec.note, {fit:spec.fit, per:per, page:1}));
+      return;
+    }
   }
   showDetail(target, title, body);
 }
 
 document.addEventListener('click', function(e){
   if (e.target.id === 'midMask' || e.target.closest('#midClose')){ closeMidModal(); return; }
+  const mpg = e.target.closest('[data-mpg]');
+  if (mpg && !mpg.disabled){ midPageGo(parseInt(mpg.dataset.mpg,10)); return; }
   const gb = e.target.closest('[data-goback]');
   if (gb){ goBack(gb.dataset.goback); return; }
   const curTarget = e.target.closest('#midModal') ? 'mid' : 'drawer';
