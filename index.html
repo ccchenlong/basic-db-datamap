@@ -1734,6 +1734,10 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 
 /* ===== R26：数据接入卡片指标行与标题拉开间距（原贴顶 0px） ===== */
 .govsum .gmetrics{padding-top:14px !important}
+
+/* ===== R27：规则清单弹窗列宽贴合内容（消除规则名称/适用字段虚胖留白） ===== */
+.mid-table.mid-fit{width:fit-content;max-width:100%}
+.mid-table.mid-fit th,.mid-table.mid-fit td{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3906,7 +3910,7 @@ function openDirDrawer(libKey, dirKey, target){
 
 /* 中间弹窗：单列表格渲染（表头带单位，行内只数值） */
 function mEsc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function midTable(cols, rows, note){
+function midTable(cols, rows, note, opt){
   const th = cols.map(function(c){
     return '<th class="mt-' + (c.a || 'l') + '">' + c.t + '</th>';
   }).join('');
@@ -3915,8 +3919,9 @@ function midTable(cols, rows, note){
       return '<td class="mt-' + (cols[i].a || 'l') + '">' + v + '</td>';
     }).join('') + '</tr>';
   }).join('');
+  const cls = 'mid-table' + (opt && opt.fit ? ' mid-fit' : '');
   return (note ? '<p class="mt-note">' + note + '</p>' : '')
-    + '<div class="mt-wrap"><table class="mid-table"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>';
+    + '<div class="mt-wrap"><table class="' + cls + '"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>';
 }
 
 function buildMidSpec(kind, ctx){
@@ -4007,8 +4012,8 @@ function buildMidSpec(kind, ctx){
   }
   if (kind === 'rulestotal' || kind === 'ruletype'){
     const rules = kind === 'ruletype' ? govCache.rules.filter(function(r){ return r[1] === d.t; }) : govCache.rules;
-    return { title:kind === 'ruletype' ? d.t + '规则清单' : '规则清单', note:'共 ' + rules.length + ' 条规则',
-      cols:[C('序号','c','8%'),C('规则名称','l','50%'),C('类型','c','12%'),C('适用字段','l','30%')],
+    return { title:kind === 'ruletype' ? d.t + '规则清单' : '规则清单', note:'共 ' + rules.length + ' 条规则', fit:true,
+      cols:[C('序号','c','8%'),C('规则名称','l','50%'),C('类型','l','12%'),C('适用字段','l','30%')],
       rows:rules.map(function(r,i){ return { cells:[i+1, mEsc(r[0]), mEsc(r[1]), mEsc(r[3] || '—')], act:rAct(r) }; }) };
   }
   if (kind === 'rulefields'){
@@ -4236,7 +4241,7 @@ function openLookup(kind, libKey, el){
   }
   if (target === 'mid'){
     const spec = buildMidSpec(kind, { L:L, k:k, base:base, cs:cs, q:q, dirList:dirList, d:d });
-    if (spec){ showDetail('mid', spec.title, midTable(spec.cols, spec.rows, spec.note)); return; }
+    if (spec){ showDetail('mid', spec.title, midTable(spec.cols, spec.rows, spec.note, {fit:spec.fit})); return; }
   }
   showDetail(target, title, body);
 }
