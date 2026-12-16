@@ -1625,7 +1625,7 @@ th.seq,td.seq{text-align:center !important}
 .mid-modal .dw-grid{grid-template-columns:96px 1fr}
 .mt-note{margin:0 0 12px;font-size:12.5px;color:#8C9EB3}
 .mt-wrap{max-height:56vh;overflow:auto;border:1px solid #EEF4FB;border-radius:10px}
-.mid-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+.mid-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:13.5px}
 .mid-table th{position:sticky;top:0;background:#F7FAFE;color:#5F7791;font-weight:600;font-size:12.5px;
   padding:10px 12px;border-bottom:1px solid #E6F0FC;white-space:nowrap}
 .mid-table td{padding:9px 12px;border-bottom:1px dashed #EEF4FB;color:#2B4765;
@@ -1713,6 +1713,11 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .frank .rkname{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frank .rktrack{height:12px}
 .frank .rkval{font-size:13px}
+
+/* ===== R23 方案B：指标标签中度加深，提升对比度；单位再淡一档，形成 数值>标签>单位 三级层级 ===== */
+.ovband .ov-item .l{color:#556B82}
+.govsum .gm .gl,.govqc .ql,.res-top .ql{color:#556B82}
+.ov-item .v em,.govsum .gm .gv em,.govqc .qv em,.res-top .qv em{color:#6B7F96}
 </style>
 </head>
 <body>
@@ -3467,8 +3472,7 @@ function renderGovern(L){
 
     /* 第一行右：数源部门清单 */
     + '<div class="card govunits">'
-    +   '<div class="card-h">' + icon('org') + '数源部门清单'
-    +     '<span class="hsub"> · 共 ' + L.units.length + ' 家单位</span></div>'
+    +   '<div class="card-h">' + icon('org') + '数源部门清单</div>'
     +   '<div class="searchbar">'
     +     '<div class="search">' + icon('search')
     +       '<input id="unitSearch" type="text" placeholder="搜索厅局或单位" autocomplete="off"></div>'
@@ -3888,7 +3892,7 @@ function openDirDrawer(libKey, dirKey, target){
 function mEsc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function midTable(cols, rows, note){
   const th = cols.map(function(c){
-    return '<th class="mt-' + (c.a || 'l') + '"' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + c.t + '</th>';
+    return '<th class="mt-' + (c.a || 'l') + '">' + c.t + '</th>';
   }).join('');
   const tr = rows.map(function(r){
     return '<tr' + (r.act || '') + '>' + r.cells.map(function(v, i){
@@ -3910,37 +3914,37 @@ function buildMidSpec(kind, ctx){
 
   if (kind === 'dept'){
     return { title:'数源部门清单', note:'共 ' + L.units.length + ' 家单位',
-      cols:[C('序号','c','8%'),C('数源部门'),C('数据目录(条)','r','16%'),C('数据量(万条)','r','18%'),C('数据项(项)','r','16%')],
+      cols:[C('序号','c','8%'),C('数源部门','l','42%'),C('数据目录(条)','r','16%'),C('数据量(万条)','r','18%'),C('数据项(项)','r','16%')],
       rows:L.units.map(function(u,i){ return { cells:[i+1, mEsc(u.n), u.d, fmtWan(yi2wan(u.v)), u.f], act:uAct(u) }; }) };
   }
   if (kind === 'accvol'){
     const list = L.units.slice().sort(function(a,b){ return parseFloat(b.v) - parseFloat(a.v); });
     return { title:'接入数据量构成', note:'共 ' + list.length + ' 家单位 · 合计 ' + fmtWan(accWan(L)) + ' 万条',
-      cols:[C('序号','c','8%'),C('单位名称'),C('数据量(万条)','r','22%'),C('接入目录(条)','r','18%')],
+      cols:[C('序号','c','8%'),C('单位名称','l','52%'),C('数据量(万条)','r','22%'),C('接入目录(条)','r','18%')],
       rows:list.map(function(u,i){ return { cells:[i+1, mEsc(u.n), fmtWan(yi2wan(u.v)), u.d], act:uAct(u) }; }) };
   }
   if (kind === 'dirs'){
     return { title:'数据目录清单', note:'共 ' + dirList.length + ' 条目录',
-      cols:[C('序号','c','8%'),C('数据目录'),C('数源部门','l','24%'),C('数据项(项)','r','14%')],
+      cols:[C('序号','c','8%'),C('数据目录','l','54%'),C('数源部门','l','24%'),C('数据项(项)','r','14%')],
       rows:dirList.map(function(key,i){ const p = key.split('|');
         return { cells:[i+1, mEsc(p[1]), mEsc(p[2]), DOC_FIELDS[key].length], act:dAct(key) }; }) };
   }
   if (kind === 'items'){
     const cs = classStats(L);
     return { title:'数据项构成（按数据分类）', note:'共 ' + cs.rows.length + ' 类 · 合计 ' + totalItems(L) + ' 项',
-      cols:[C('序号','c','8%'),C('分类代码','c','14%'),C('类目分类'),C('数据项(项)','r','20%')],
+      cols:[C('序号','c','8%'),C('分类代码','c','14%'),C('类目分类','l','44%'),C('数据项(项)','r','34%')],
       rows:cs.rows.map(function(r,i){ return { cells:[i+1, mEsc(r.code), mEsc(r.name), r.items] }; }) };
   }
   if (kind === 'govvol'){
     const cs = classStats(L);
     return { title:'治理入库数据量构成（按数据分类）', note:'共 ' + cs.rows.length + ' 类 · 合计 ' + fmtWan(cs.gov) + ' 万条',
-      cols:[C('序号','c','8%'),C('分类代码','c','14%'),C('类目分类'),C('入库数据量(万条)','r','20%')],
+      cols:[C('序号','c','8%'),C('分类代码','c','14%'),C('类目分类','l','44%'),C('入库数据量(万条)','r','34%')],
       rows:cs.rows.map(function(r,i){ return { cells:[i+1, mEsc(r.code), mEsc(r.name), fmtWan(r.gov)] }; }) };
   }
   if (kind === 'cats'){
     const tax = TAXONOMY[k] || [];
     return { title:'分类类别清单', note:'共 ' + tax.length + ' 个一级分类',
-      cols:[C('序号','c','8%'),C('分类','l','10%'),C('类目分类','l','18%'),C('包含类目')],
+      cols:[C('序号','c','8%'),C('分类','l','10%'),C('类目分类','l','18%'),C('包含类目','l','64%')],
       rows:tax.map(function(c,i){
         const subs = c[2] ? c[2].map(function(s){ return s[0]; }).join('、') : '通用字段类';
         return { cells:[i+1, c[0], mEsc(c[1]), mEsc(subs)], act:' class="link" data-lk="class" data-lib="' + k + '" data-code="' + c[0] + '"' };
@@ -3949,13 +3953,13 @@ function buildMidSpec(kind, ctx){
   if (kind === 'calldept'){
     const sc = SCENES[k] || [];
     return { title:'调用部门分布', note:'共 ' + L.share.depts + ' 个部门（场景口径）',
-      cols:[C('序号','c','8%'),C('场景名称'),C('调用部门(个)','r','16%'),C('年度调用(万次)','r','20%')],
+      cols:[C('序号','c','8%'),C('场景名称','l','56%'),C('调用部门(个)','r','16%'),C('年度调用(万次)','r','20%')],
       rows:sc.map(function(s,i){ return { cells:[i+1, mEsc(s.n), s.depts, fmtWan(s.year)],
         act:' class="link" data-lk="callrow" data-lib="' + k + '" data-i="' + sc.indexOf(s) + '"' }; }) };
   }
   if (kind === 'subs'){
     return { title:'接口累计订阅清单', note:'共 ' + base.length + ' 个接口',
-      cols:[C('序号','c','8%'),C('接口名称'),C('数源部门','l','22%'),C('提供方式','c','12%'),C('年度调用(万次)','r','18%')],
+      cols:[C('序号','c','8%'),C('接口名称','l','40%'),C('数源部门','l','22%'),C('提供方式','c','12%'),C('年度调用(万次)','r','18%')],
       rows:base.map(function(a,i){ return { cells:[i+1, mEsc(a[0]), mEsc(a[6] || '—'), mEsc(a[2] || '库表'), fmtWan(a[4])], act:aAct(a) }; }) };
   }
   if (kind === 'daycall' || kind === 'yearcall'){
@@ -3963,7 +3967,7 @@ function buildMidSpec(kind, ctx){
     const list = base.slice().sort(function(a,b){ return parseFloat(b[col]) - parseFloat(a[col]); });
     const val = function(a){ return kind === 'daycall' ? parseFloat(a[3]).toFixed(2) : fmtWan(a[4]); };
     return { title:kind === 'daycall' ? '当日调用明细' : '年度调用明细', note:'按' + (kind === 'daycall' ? '当日' : '年度') + '调用量降序',
-      cols:[C('序号','c','8%'),C('接口名称'),C('数源部门','l','24%'),C((kind === 'daycall' ? '当日' : '年度') + '调用(万次)','r','22%')],
+      cols:[C('序号','c','8%'),C('接口名称','l','46%'),C('数源部门','l','24%'),C((kind === 'daycall' ? '当日' : '年度') + '调用(万次)','r','22%')],
       rows:list.map(function(a,i){ return { cells:[i+1, mEsc(a[0]), mEsc(a[6] || '—'), val(a)], act:aAct(a) }; }) };
   }
   if (kind === 'class' || kind === 'subclass'){
@@ -3971,14 +3975,14 @@ function buildMidSpec(kind, ctx){
     if (!row) return null;
     if (kind === 'class'){
       return { title:row.code + ' ' + row.name + ' · 类目明细', note:'二级分类（' + row.subDetail.length + ' 类）',
-        cols:[C('序号','c','8%'),C('二级类目'),C('目录数(条)','r','16%'),C('字段数(项)','r','16%')],
+        cols:[C('序号','c','8%'),C('二级类目','l','60%'),C('目录数(条)','r','16%'),C('字段数(项)','r','16%')],
         rows:row.subDetail.map(function(s,i){ return { cells:[i+1, mEsc(s.n), s.dirs ? s.dirs.length : '—', s.fields],
           act:' class="link" data-lk="subclass" data-lib="' + k + '" data-code="' + row.code + '" data-sub="' + mEsc(s.n) + '"' }; }) };
     }
     const sd = row.subDetail.find(function(s){ return s.n === d.sub; });
     if (sd && sd.dirs && sd.dirs.length){
       return { title:row.name + ' · ' + (sd ? sd.n : d.sub), note:'目录清单（' + sd.dirs.length + ' 条）',
-        cols:[C('序号','c','8%'),C('数据目录'),C('数源部门','l','24%'),C('字段数(项)','r','14%')],
+        cols:[C('序号','c','8%'),C('数据目录','l','54%'),C('数源部门','l','24%'),C('字段数(项)','r','14%')],
         rows:sd.dirs.map(function(x,i){ return { cells:[i+1, mEsc(x.dir), mEsc(x.unit), x.fields.length], act:dAct(x.key) }; }) };
     }
     return { title:row.name + ' · ' + (sd ? sd.n : d.sub), note:'通用字段清单',
@@ -3988,13 +3992,13 @@ function buildMidSpec(kind, ctx){
   if (kind === 'rulestotal' || kind === 'ruletype'){
     const rules = kind === 'ruletype' ? govCache.rules.filter(function(r){ return r[1] === d.t; }) : govCache.rules;
     return { title:kind === 'ruletype' ? d.t + '规则清单' : '规则清单', note:'共 ' + rules.length + ' 条规则',
-      cols:[C('序号','c','8%'),C('规则名称'),C('类型','c','12%'),C('适用字段','l','30%')],
+      cols:[C('序号','c','8%'),C('规则名称','l','50%'),C('类型','c','12%'),C('适用字段','l','30%')],
       rows:rules.map(function(r,i){ return { cells:[i+1, mEsc(r[0]), mEsc(r[1]), mEsc(r[3] || '—')], act:rAct(r) }; }) };
   }
   if (kind === 'rulefields'){
     const fs = ruleFieldByTable(L);
     return { title:'规则覆盖数据项（按目标表）', note:'共 ' + ruleFieldCount(L) + ' 项字段 · ' + fs.length + ' 张表',
-      cols:[C('序号','c','10%'),C('目标表','l','40%'),C('覆盖字段数(项)','r','28%')],
+      cols:[C('序号','c','10%'),C('目标表','l','56%'),C('覆盖字段数(项)','r','34%')],
       rows:fs.map(function(x,i){ return { cells:[i+1, mEsc('表'+x.t), x.f] }; }) };
   }
   if (kind === 'rulerpert'){
@@ -4002,7 +4006,7 @@ function buildMidSpec(kind, ctx){
     govCache.rules.forEach(function(r){ cnt[r[2]] = (cnt[r[2]] || 0) + 1; });
     const keys = Object.keys(cnt).sort(function(a,b){ return cnt[b] - cnt[a]; });
     return { title:'各表规则数分布', note:'共 ' + keys.length + ' 张表',
-      cols:[C('序号','c','10%'),C('目标表'),C('规则数(条)','r','18%')],
+      cols:[C('序号','c','10%'),C('目标表','l','72%'),C('规则数(条)','r','18%')],
       rows:keys.map(function(t,i){ return { cells:[i+1, mEsc(t), cnt[t]] }; }) };
   }
   if (kind === 'qualityok' || kind === 'qualitybad' || kind === 'qualityrate'){
@@ -4014,7 +4018,7 @@ function buildMidSpec(kind, ctx){
     };
     return { title:kind === 'qualityok' ? '高质量数据量构成' : (kind === 'qualitybad' ? '检出问题数据条数构成' : '各表质量率分布'),
       note:'共 ' + list.length + ' 条记录',
-      cols:[C('序号','c','8%'),C('数据目录'),C('数源部门','l','24%'),C(head,'r','20%')],
+      cols:[C('序号','c','8%'),C('数据目录','l','48%'),C('数源部门','l','24%'),C(head,'r','20%')],
       rows:list.map(function(r,i){ return { cells:[i+1, mEsc(r.dir), mEsc(r.u), val(r)], act:resAct(q.rows.indexOf(r)) }; }) };
   }
   return null;
