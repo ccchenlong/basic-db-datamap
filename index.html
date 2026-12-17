@@ -1787,6 +1787,35 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .res-top .ql{font-size:13px;font-weight:500;color:#556B82;text-align:center;line-height:1.3;white-space:nowrap}
 .res-top .qv{font-size:28px;font-weight:700;color:#17324F;text-align:center;line-height:1.05;letter-spacing:-.4px}
 .res-top .qv em{font-size:13px;font-weight:500;color:#6B7F96;margin-left:2px}
+
+/* ===== R37 导入入口 ===== */
+.imp-fab{position:fixed;right:28px;bottom:28px;z-index:120;padding:10px 18px;border-radius:20px;
+  background:#1677FF;color:#fff;font-size:13px;font-weight:600;letter-spacing:.5px;cursor:pointer;
+  box-shadow:0 6px 20px rgba(22,119,255,.35);opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .18s ease,transform .18s ease;user-select:none}
+.imp-fab.on{opacity:1;pointer-events:auto;transform:none}
+.imp-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:130;width:560px;max-width:92vw;
+  background:#fff;border-radius:12px;box-shadow:0 18px 48px rgba(15,40,80,.28);display:none;overflow:hidden}
+.imp-panel.on{display:block}
+.ip-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+  background:#1B4C8C;color:#fff;font-size:15px}
+.ip-x{border:0;background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.ip-b{padding:16px 18px 18px}
+.ip-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ip-row label{width:76px;font-size:13px;color:#3E5673;flex:none}
+.ip-row select,.ip-row input[type=file]{flex:1;font-size:13px;padding:6px 8px;border:1px solid #D8E5F3;border-radius:6px;background:#fff}
+.ip-msg{font-size:12.5px;color:#3E5673;background:#F7FAFE;border:1px solid #E4EEF9;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.ip-warn{max-height:210px;overflow:auto;border:1px solid #E4EEF9;border-radius:6px;margin-bottom:14px}
+.ip-warn:empty{display:none}
+.ip-w{padding:7px 10px;font-size:12px;line-height:1.55;border-bottom:1px solid #EEF4FB}
+.ip-w:last-child{border-bottom:0}
+.ip-w.w{background:#FFF9EC;color:#8A6A1F}
+.ip-w.e{background:#FDF1F0;color:#A83232}
+.ip-w.ok{background:#F2FAF5;color:#2E7D4F}
+.ip-act{display:flex;justify-content:flex-end;gap:10px}
+.ip-btn{border:0;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;background:#1677FF;color:#fff}
+.ip-btn:disabled{background:#B9D3F5;cursor:not-allowed}
+.ip-btn.ghost{background:#EAF1F9;color:#3E5673}
 </style>
 </head>
 <body>
@@ -1855,6 +1884,21 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 
 </div>
 
+<div class="imp-fab" id="impFab" role="button" tabindex="0" aria-label="导入填报数据">导入填报数据</div>
+<div class="imp-panel" id="impPanel" role="dialog" aria-modal="true" aria-label="导入填报数据">
+  <div class="ip-h"><b>导入填报数据</b><button class="ip-x" id="impClose" aria-label="关闭">×</button></div>
+  <div class="ip-b">
+    <div class="ip-row"><label for="impLib">目标库</label><select class="fsel" id="impLib"></select></div>
+    <div class="ip-row"><label for="impFile">模板文件</label><input type="file" id="impFile" accept=".xlsx"></div>
+    <div class="ip-msg" id="impMsg">请选择按模板填写完成的 .xlsx 文件。</div>
+    <div class="ip-warn" id="impWarn"></div>
+    <div class="ip-act">
+      <button class="ip-btn ghost" id="impReset">清除全部导入</button>
+      <button class="ip-btn" id="impApply" disabled>导入并刷新</button>
+    </div>
+  </div>
+</div>
+
 <div class="drawer-mask" id="drawerMask"></div>
 <aside class="drawer" id="drawer">
   <div class="dw-h"><b id="drawerTitle">规则详情</b><button class="dw-x" id="drawerClose" aria-label="关闭">×</button></div>
@@ -1874,12 +1918,10 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
       <button class="rm-x" aria-label="关闭">×</button></div>
     <div class="rm-tools">
       <select class="fsel" id="ruleTypeSel"><option value="">全部规则类型</option></select>
-      <select class="fsel" id="ruleSevSel"><option value="">全部严重级别</option></select>
-      <label class="rm-chk"><input type="checkbox" id="ruleOnlyOff">仅看未启用</label>
     </div>
     <div class="rm-b tablewrap">
-      <table class="rule-table"><thead><tr><th class="seq">序号</th><th>规则名称 / 执行周期</th><th>规则类型</th><th>适用表</th><th>适用字段</th>
-        <th>严重级别</th></tr></thead>
+      <table class="rule-table"><thead><tr><th class="seq">序号</th><th>规则名称 / 执行周期</th><th>规则类型</th><th>数据目录</th><th>表名称</th>
+        <th>适用字段</th></tr></thead>
         <tbody id="ruleBody"></tbody></table>
     </div>
     <div class="rm-f"><div class="pager" id="rulePager"></div></div>
@@ -2586,11 +2628,519 @@ function normWay(s){
   return '库表';
 }
 
+
+/* ============================================================
+   R37 填报数据导入引擎
+   数据来源：统一填报模板（数据资源明细 / 场景服务明细 / 数据治理明细）导入。
+   导入后所有数值指标取填报值，结构性清单仍按填报的目录与字段重建。
+   ============================================================ */
+const IMP = {};
+const IMP_LS_KEY = 'bdb_datamap_imp_v1';
+const IMP_NAME2KEY = {};
+LIB_ORDER.forEach(function(k){ IMP_NAME2KEY[LIBS[k].name] = k; });
+
+function impSave(){ try { localStorage.setItem(IMP_LS_KEY, JSON.stringify(IMP)); } catch(e){} }
+function impLoad(){
+  try {
+    const s = localStorage.getItem(IMP_LS_KEY);
+    if (!s) return;
+    const o = JSON.parse(s);
+    Object.keys(o).forEach(function(k){ if (LIBS[k] && o[k] && o[k].rows) IMP[k] = o[k]; });
+  } catch(e){}
+}
+
+/* ---------- 最小 xlsx 读取（zip + sharedStrings + worksheet） ---------- */
+function impZip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= 0; i--){
+    if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 xlsx（未找到 ZIP 结尾标记）');
+  const n = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const out = {};
+  for (let i = 0; i < n; i++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true);
+    const elen = dv.getUint16(p + 30, true);
+    const clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nlen));
+    const lnlen = dv.getUint16(lho + 26, true);
+    const lelen = dv.getUint16(lho + 28, true);
+    const st = lho + 30 + lnlen + lelen;
+    out[name] = { method: method, data: u8.subarray(st, st + csize) };
+    p += 46 + nlen + elen + clen;
+  }
+  return out;
+}
+async function impInflate(u8){
+  const ds = new DecompressionStream('deflate-raw');
+  const st = new Blob([u8]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function impText(files, name){
+  const f = files[name];
+  if (!f) return null;
+  const u8 = f.method === 0 ? f.data : await impInflate(f.data);
+  return new TextDecoder('utf-8').decode(u8);
+}
+function impDom(xml){ return new DOMParser().parseFromString(xml, 'application/xml'); }
+function impColIdx(ref){
+  let n = 0;
+  for (let i = 0; i < ref.length; i++){
+    const ch = ref.charCodeAt(i);
+    if (ch < 65 || ch > 90) break;
+    n = n * 26 + (ch - 64);
+  }
+  return n - 1;
+}
+function impSheetRows(doc, sst){
+  const rows = [];
+  doc.querySelectorAll('sheetData > row').forEach(function(r){
+    const rn = parseInt(r.getAttribute('r'), 10) || (rows.length + 1);
+    const cells = {};
+    r.querySelectorAll('c').forEach(function(c){
+      const col = impColIdx(c.getAttribute('r') || '');
+      const t = c.getAttribute('t');
+      let v = '';
+      if (t === 'inlineStr'){ const is = c.querySelector('is'); v = is ? is.textContent : ''; }
+      else {
+        const ve = c.querySelector('v');
+        v = ve ? ve.textContent : '';
+        if (t === 's') v = sst[parseInt(v, 10)] || '';
+      }
+      cells[col] = String(v).trim();
+    });
+    rows[rn] = cells;
+  });
+  return rows;
+}
+async function impParseXlsx(buf){
+  const files = impZip(buf);
+  const wbXml = await impText(files, 'xl/workbook.xml');
+  if (!wbXml) throw new Error('不是有效的 xlsx（缺少 xl/workbook.xml）');
+  const relXml = await impText(files, 'xl/_rels/workbook.xml.rels') || '';
+  const sstXml = await impText(files, 'xl/sharedStrings.xml');
+  const sst = [];
+  if (sstXml){
+    impDom(sstXml).querySelectorAll('si').forEach(function(si){
+      let s = '';
+      si.querySelectorAll(':scope > t, :scope > r > t').forEach(function(t){ s += t.textContent; });
+      sst.push(s);
+    });
+  }
+  const rels = {};
+  if (relXml){
+    impDom(relXml).querySelectorAll('Relationship').forEach(function(r){
+      rels[r.getAttribute('Id')] = r.getAttribute('Target') || '';
+    });
+  }
+  const sheetPath = {};
+  impDom(wbXml).querySelectorAll('sheet').forEach(function(s){
+    const rid = s.getAttribute('r:id')
+      || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let t = rels[rid] || '';
+    if (t.charAt(0) === '/') t = t.slice(1);
+    else if (t.indexOf('xl/') !== 0) t = 'xl/' + t.replace(/^\.\//, '');
+    sheetPath[s.getAttribute('name')] = t;
+  });
+  const sheets = {};
+  const names = Object.keys(sheetPath);
+  for (let i = 0; i < names.length; i++){
+    const xml = await impText(files, sheetPath[names[i]]);
+    if (xml) sheets[names[i]] = impSheetRows(impDom(xml), sst);
+  }
+  return sheets;
+}
+
+/* ---------- 模板 → 内部结构 ---------- */
+function impNum(v){ const n = parseFloat(String(v == null ? '' : v).replace(/[,，\s]/g, '')); return isFinite(n) ? n : 0; }
+function impSplitFields(s){
+  return String(s || '').split(/[、,，;；]/).map(function(x){ return x.trim(); }).filter(Boolean);
+}
+function impBuild(libKey, sheets, fileName){
+  const S1 = sheets['数据资源明细'], S2 = sheets['场景服务明细'], S3 = sheets['数据治理明细'];
+  if (!S1) throw new Error('缺少「数据资源明细」工作表');
+  const imp = { rows: [], scenes: [], rules: [], warns: [], file: fileName || '', time: new Date().toISOString() };
+
+  for (let rn = 4; rn < S1.length; rn++){
+    const c = S1[rn];
+    if (!c) continue;
+    const memo = c[25] || '';
+    if (memo.indexOf('示例') >= 0) continue;
+    const dir = (c[3] || '').trim(), dept = (c[2] || '').trim();
+    if (!dir && !dept) continue;
+    const libName = (c[1] || '').trim();
+    if (libName && IMP_NAME2KEY[libName] && IMP_NAME2KEY[libName] !== libKey){
+      imp.warns.push({ lv:'w', msg:'数据资源明细 第 ' + rn + ' 行：库名称「' + libName + '」与目标库不一致，已按目标库导入' });
+    }
+    imp.rows.push({
+      row: rn, dept: dept, dir: dir,
+      code: (c[4] || '').trim(), cat: (c[5] || '').trim(), cats: (c[6] || '').trim(),
+      tbl: (c[7] || '').trim(), items: impNum(c[8]), fields: impSplitFields(c[9]),
+      acc: impNum(c[10]), gov: impNum(c[11]), ok: impNum(c[12]), bad: impNum(c[13]),
+      way: (c[15] || '').trim(), freq: (c[16] || '').trim(), tpoint: (c[17] || '').trim(),
+      state: (c[18] || '').trim(), apiType: (c[19] || '').trim(),
+      day: impNum(c[20]), year: impNum(c[21]), callUnits: impNum(c[22]),
+      callNames: (c[23] || '').trim(), subs: impNum(c[24]), memo: memo
+    });
+  }
+
+  if (S2){
+    for (let rn = 4; rn < S2.length; rn++){
+      const c = S2[rn];
+      if (!c) continue;
+      const memo = c[8] || '';
+      if (memo.indexOf('示例') >= 0) continue;
+      const n = (c[2] || '').trim();
+      if (!n) continue;
+      imp.scenes.push({
+        row: rn, n: n, way: (c[3] || '').trim() || '批量获取', eff: (c[4] || '').trim(),
+        depts: impNum(c[5]), year: impNum(c[6]), desc: (c[7] || '').trim(), memo: memo
+      });
+    }
+  } else {
+    imp.warns.push({ lv:'w', msg:'模板缺少「场景服务明细」工作表，场景服务按空处理' });
+  }
+
+  if (S3){
+    for (let rn = 4; rn < S3.length; rn++){
+      const c = S3[rn];
+      if (!c) continue;
+      const memo = c[9] || '';
+      if (memo.indexOf('示例') >= 0) continue;
+      const name = (c[5] || '').trim();
+      if (!name) continue;
+      imp.rules.push({
+        row: rn, dept: (c[2] || '').trim(), dir: (c[3] || '').trim(), tbl: (c[4] || '').trim(),
+        name: name, type: (c[6] || '').trim() || '规范性', field: (c[7] || '').trim(),
+        cycle: (c[8] || '').trim() || '每日', memo: memo
+      });
+    }
+  } else {
+    imp.warns.push({ lv:'w', msg:'模板缺少「数据治理明细」工作表，治理规则按空处理' });
+  }
+
+  if (!imp.rows.length) throw new Error('「数据资源明细」未读取到任何数据行（第 4 行起）');
+  impValidate(imp);
+  return imp;
+}
+
+/* ---------- 导入校验（提示不阻断） ---------- */
+function impValidate(imp){
+  const byDir = {};
+  imp.rows.forEach(function(r){
+    const d = String(r.dir).replace(/\s+/g, '');
+    if (!byDir[d]) byDir[d] = r;
+    const line = '数据资源明细 第 ' + r.row + ' 行';
+    if (!r.dir) imp.warns.push({ lv:'e', msg: line + '：数据目录为空' });
+    if (!r.code || !r.cat) imp.warns.push({ lv:'w', msg: line + '：分类代码或类目分类未填报' });
+    if (!r.tbl) imp.warns.push({ lv:'w', msg: line + '：表名称未填报' });
+    if (r.gov !== r.ok + r.bad){
+      imp.warns.push({ lv:'w', msg: line + '：等式不成立，治理入库数据量 ' + r.gov
+        + ' ≠ 正常数据条数 ' + r.ok + ' + 脏数据条数 ' + r.bad });
+    }
+    if (r.items !== r.fields.length){
+      imp.warns.push({ lv:'w', msg: line + '：数据项 ' + r.items + ' 项与数据项清单拆分 ' + r.fields.length + ' 项不一致' });
+    }
+  });
+  imp.rules.forEach(function(r){
+    const line = '数据治理明细 第 ' + r.row + ' 行';
+    const d = String(r.dir).replace(/\s+/g, '');
+    if (!byDir[d]){
+      imp.warns.push({ lv:'w', msg: line + '：数据目录「' + r.dir + '」在数据资源明细中不存在' });
+    } else if (r.tbl && byDir[d].tbl && r.tbl !== byDir[d].tbl){
+      imp.warns.push({ lv:'w', msg: line + '：表名称「' + r.tbl + '」与数据资源明细同目录的「' + byDir[d].tbl + '」不一致' });
+    }
+  });
+}
+
+/* ---------- 导入数据落到原型结构 ---------- */
+function impPick(c){
+  return Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0] || '';
+}
+function applyImpLib(k, L){
+  const imp = IMP[k];
+  if (!imp || !imp.rows || !imp.rows.length) return;
+  const rows = imp.rows;
+
+  /* 1. 重建 DOC_DATA / DOC_FIELDS */
+  Object.keys(DOC_FIELDS).forEach(function(key){ if (key.indexOf(k + '|') === 0) delete DOC_FIELDS[key]; });
+  const dd = [], seen = {};
+  rows.forEach(function(r){
+    const dir = String(r.dir).replace(/\s+/g, '');
+    const dept = String(r.dept).replace(/\s+/g, '');
+    const key = k + '|' + dir + '|' + dept;
+    if (seen[key]) return;
+    seen[key] = 1;
+    dd.push([dir, r.way || '库表', r.freq || '每日', dept, r.items, r.fields[0] || '主键']);
+    DOC_FIELDS[key] = r.fields.length ? r.fields : ['主键'];
+  });
+  DOC_DATA[k] = dd;
+
+  /* 2. 数源部门聚合（接入量取填报值，单位换算为亿条） */
+  const map = {};
+  rows.forEach(function(r){
+    const n = String(r.dept).replace(/\s+/g, '');
+    if (!map[n]) map[n] = { n:n, d:0, t:0, acc:0, f:0, ms:{}, fs:{}, st:{}, tp:{}, cats:[] };
+    const o = map[n];
+    o.d++; o.t++; o.acc += r.acc; o.f += r.items;
+    const w = r.way || '库表'; o.ms[w] = (o.ms[w] || 0) + 1;
+    const fq = r.freq || '每日'; o.fs[fq] = (o.fs[fq] || 0) + 1;
+    const st = r.state || '未填报'; o.st[st] = (o.st[st] || 0) + 1;
+    if (r.tpoint) o.tp[r.tpoint] = (o.tp[r.tpoint] || 0) + 1;
+    o.cats.push({ n:String(r.dir).replace(/\s+/g, ''), m:w, fq:fq, f:r.items });
+  });
+  const units = Object.keys(map).map(function(n){
+    const o = map[n];
+    const freq = impPick(o.fs) || '每日';
+    return { n:n, d:o.d, t:o.t, v:o.acc / 1e8, f:o.f, m:impPick(o.ms) || '库表', freq:freq,
+      cats:o.cats, t2:impPick(o.tp) || (GOV_TIME[freq] || '—'), st:impPick(o.st) || '未填报' };
+  }).sort(function(a, b){ return b.d - a.d || b.f - a.f; });
+  L.units = units;
+
+  /* 3. 共享接口：1 目录 = 1 接口，调用数据取填报值 */
+  let annualSum = 0;
+  APIS[k] = rows.map(function(r){
+    const dir = String(r.dir).replace(/\s+/g, '');
+    const dept = String(r.dept).replace(/\s+/g, '');
+    const flds = DOC_FIELDS[k + '|' + dir + '|' + dept] || r.fields;
+    annualSum += r.year;
+    return [dir, r.apiType || '查询接口', r.way || '库表',
+      r.day.toFixed(2), r.year.toFixed(2), String(r.callUnits), dept, null,
+      r.freq || '每日', r.items, flds, r.way || '库表', r.tpoint || ''];
+  });
+  L.yearTotal = annualSum;
+
+  /* 4. 场景服务 */
+  SCENES[k] = imp.scenes.map(function(s){
+    return { n:s.n, way:s.way, depts:s.depts, calls:s.year, eff:s.eff, desc:s.desc, year:s.year };
+  });
+
+  /* 5. 治理子表（按表名称重建，供标准映射与目录详情使用） */
+  SUBTABLES[k] = rows.filter(function(r){ return r.tbl; }).map(function(r){
+    return { n:r.tbl, src:String(r.dir).replace(/\s+/g, ''), u:String(r.dept).replace(/\s+/g, ''),
+      r:(r.gov / 1e4).toFixed(1), freq:r.freq || '每日', desc:r.memo || '',
+      fields:r.fields, raw:r.gov };
+  });
+
+  /* 6. 顶部指标 */
+  const sum = function(f){ return rows.reduce(function(a, r){ return a + f(r); }, 0); };
+  L.metrics[0].v = (sum(function(r){ return r.acc; }) / 1e8).toFixed(4);
+  L.metrics[0].n = '来自 ' + units.length + ' 家供数单位';
+  L.metrics[1].v = String(units.length);
+  L.metrics[2].v = String(sum(function(r){ return r.items; }));
+  L.metrics[3].v = String(imp.rules.length);
+  L.metrics[4].v = String(sum(function(r){ return r.subs; }));
+  L.metrics[5].v = (annualSum / 10000).toFixed(2);
+  L.acc = { dirs: rows.length, depts: units.length };
+  L.share.apis = rows.length;
+  L.share.depts = SCENES[k].reduce(function(a, x){ return a + (x.depts || 0); }, 0);
+  L.gov.multi = units.length;
+  L.gov.fill = [units.length, units.length];
+}
+
+/* ---------- 导入态下的派生统计 ---------- */
+function classStatsImp(L){
+  const rows = IMP[L.key].rows;
+  const groups = {}, order = [];
+  rows.forEach(function(r){
+    const code = r.code || '—';
+    if (!groups[code]){ groups[code] = { code:code, name:r.cat || '—', catsSet:{}, dirs:[], items:0, acc:0, gov:0 }; order.push(code); }
+    const g = groups[code];
+    if (r.cat) g.name = r.cat;
+    String(r.cats || '').split('、').forEach(function(c){ c = c.trim(); if (c) g.catsSet[c] = 1; });
+    g.items += r.items; g.acc += r.acc; g.gov += r.gov;
+    const dir = String(r.dir).replace(/\s+/g, ''), dept = String(r.dept).replace(/\s+/g, '');
+    g.dirs.push({ key:L.key + '|' + dir + '|' + dept, dir:dir, unit:dept, fields:r.fields,
+      code:code, sub:'', acc:r.acc / 1e4, gov:r.gov / 1e4 });
+  });
+  const out = order.map(function(code){
+    const g = groups[code];
+    const names = Object.keys(g.catsSet);
+    const label = names.join('、') || '—';
+    return { code:code, name:g.name, cats:label, catsTitle:label,
+      items:g.items, dirs:g.dirs,
+      subDetail:[{ n:label, dirs:g.dirs, fields:g.items }],
+      acc:g.acc / 1e4, gov:g.gov / 1e4 };
+  });
+  const acc = rows.reduce(function(a, r){ return a + r.acc; }, 0) / 1e4;
+  const gov = rows.reduce(function(a, r){ return a + r.gov; }, 0) / 1e4;
+  return { rows:out, total:out.reduce(function(a, r){ return a + r.items; }, 0), generic:0, acc:acc, gov:gov };
+}
+function unitGovListImp(L){
+  const map = {};
+  IMP[L.key].rows.forEach(function(r){
+    const n = String(r.dept).replace(/\s+/g, '');
+    if (!map[n]) map[n] = { acc:0, gov:0 };
+    map[n].acc += r.acc; map[n].gov += r.gov;
+  });
+  const list = L.units.map(function(u){
+    const m = map[u.n] || { acc:0, gov:0 };
+    return { u:u, acc:m.acc / 1e4, raw:m.gov / 1e4, gov:m.gov / 1e4 };
+  });
+  list.sort(function(a, b){ return b.gov - a.gov; });
+  return list;
+}
+function buildQualityImp(L){
+  const src = IMP[L.key].rows;
+  const rows = src.map(function(r){
+    const sum = r.ok + r.bad;
+    return { u:String(r.dept).replace(/\s+/g, ''), dir:String(r.dir).replace(/\s+/g, ''),
+      ok:r.ok / 1e4, bad:r.bad, rate:sum ? r.ok / sum * 100 : 0 };
+  });
+  const okAll = src.reduce(function(a, r){ return a + r.ok; }, 0);
+  const badAll = src.reduce(function(a, r){ return a + r.bad; }, 0);
+  return { rows:rows,
+    vol:src.reduce(function(a, r){ return a + r.gov; }, 0) / 1e4,
+    ok:okAll / 1e4, bad:badAll,
+    rate:(okAll + badAll) ? okAll / (okAll + badAll) * 100 : 0 };
+}
+function buildRulesImp(L){
+  return IMP[L.key].rules.map(function(r){
+    return [r.name, r.type, r.dir, r.tbl, r.field, r.cycle];
+  });
+}
+function impRuleTables(L){
+  const map = {}, order = [];
+  IMP[L.key].rules.forEach(function(r){
+    const key = (r.dir || '—') + '\u0001' + (r.tbl || '—');
+    if (!map[key]){ map[key] = { t:'', f:0, dir:r.dir || '', tbl:r.tbl || '', _s:{} }; order.push(key); }
+    String(r.field || '').split('、').forEach(function(f){
+      f = f.trim();
+      if (f && !map[key]._s[f]){ map[key]._s[f] = 1; map[key].f++; }
+    });
+  });
+  return order.map(function(k){ return { t:map[k].t, f:map[k].f, dir:map[k].dir, tbl:map[k].tbl }; });
+}
+
+/* ---------- 还原与重建 ---------- */
+let IMP_BASE = null;
+function impSnapshot(){
+  IMP_BASE = JSON.stringify({ LIBS:LIBS, DOC_DATA:DOC_DATA, DOC_FIELDS:DOC_FIELDS,
+    SUBTABLES:SUBTABLES, SCENES:SCENES, APIS:APIS, RULE_TABLES:RULE_TABLES });
+}
+function impRestoreBase(){
+  if (!IMP_BASE) return;
+  const b = JSON.parse(IMP_BASE);
+  Object.keys(b.LIBS).forEach(function(k){ Object.assign(LIBS[k], b.LIBS[k]); });
+  [DOC_DATA, DOC_FIELDS, SUBTABLES, SCENES, APIS].forEach(function(o, i){
+    const src = [b.DOC_DATA, b.DOC_FIELDS, b.SUBTABLES, b.SCENES, b.APIS][i];
+    Object.keys(o).forEach(function(k){ delete o[k]; });
+    Object.assign(o, src);
+  });
+  RULE_TABLES.length = 0;
+  b.RULE_TABLES.forEach(function(x){ RULE_TABLES.push(x); });
+}
+function impRebuild(){
+  impRestoreBase();
+  initDocData();
+  renderHome();
+  route();
+}
+
+/* ---------- 导入面板 ---------- */
+function impRender(imp){
+  const msg = document.getElementById('impMsg');
+  const box = document.getElementById('impWarn');
+  if (!msg || !box) return;
+  if (!imp){
+    msg.textContent = '请选择按模板填写完成的 .xlsx 文件。';
+    box.innerHTML = '';
+    return;
+  }
+  msg.textContent = '已解析：数据目录 ' + imp.rows.length + ' 条 · 场景 ' + imp.scenes.length
+    + ' 个 · 规则 ' + imp.rules.length + ' 条 · 校验提示 ' + imp.warns.length + ' 条';
+  box.innerHTML = imp.warns.length
+    ? imp.warns.map(function(w){
+        return '<div class="ip-w ' + (w.lv === 'e' ? 'e' : 'w') + '">' + mEsc(w.msg) + '</div>';
+      }).join('')
+    : '<div class="ip-w ok">全部校验通过</div>';
+}
+function impBind(){
+  const fab = document.getElementById('impFab');
+  const panel = document.getElementById('impPanel');
+  const libSel = document.getElementById('impLib');
+  const fileIn = document.getElementById('impFile');
+  const applyBtn = document.getElementById('impApply');
+  const resetBtn = document.getElementById('impReset');
+  if (!fab || !panel || !libSel || !fileIn) return;
+
+  LIB_ORDER.forEach(function(k){
+    const o = document.createElement('option');
+    o.value = k; o.textContent = LIBS[k].name;
+    libSel.appendChild(o);
+  });
+
+  let hits = [];
+  document.addEventListener('click', function(e){
+    const a = document.getElementById('tabResource'), b = document.getElementById('tabGovern');
+    const pane = (a && a.classList.contains('on')) ? a : ((b && b.classList.contains('on')) ? b : null);
+    if (!pane || !pane.contains(e.target)){ hits = []; return; }
+    if (e.target.closest('button,a,input,select,textarea,table,.pager,.searchbar,[data-lk],[data-page],[data-api],[data-unit],[data-cat],[data-target],[data-scene],[data-rule],[data-si],#impFab,#impPanel')){
+      hits = []; return;
+    }
+    const now = Date.now();
+    hits = hits.filter(function(t){ return now - t < 2000; });
+    hits.push(now);
+    if (hits.length >= 3){
+      hits = [];
+      fab.classList.add('on');
+      const m = location.hash.match(/^#\/lib\/([a-z]{2})\//);
+      if (m) libSel.value = m[1];
+    }
+  });
+
+  fab.addEventListener('click', function(){ panel.classList.add('on'); fab.classList.remove('on'); });
+  document.getElementById('impClose').addEventListener('click', function(){ panel.classList.remove('on'); });
+
+  let parsed = null;
+  fileIn.addEventListener('change', async function(){
+    parsed = null;
+    applyBtn.disabled = true;
+    const f = fileIn.files && fileIn.files[0];
+    if (!f){ impRender(null); return; }
+    impRender({ rows:[], scenes:[], rules:[], warns:[{ lv:'w', msg:'正在解析文件…' }] });
+    try {
+      const buf = await f.arrayBuffer();
+      const sheets = await impParseXlsx(buf);
+      parsed = impBuild(libSel.value, sheets, f.name);
+      impRender(parsed);
+      applyBtn.disabled = false;
+    } catch(err){
+      impRender({ rows:[], scenes:[], rules:[], warns:[{ lv:'e', msg:'解析失败：' + (err && err.message ? err.message : err) }] });
+    }
+  });
+
+  applyBtn.addEventListener('click', function(){
+    if (!parsed) return;
+    IMP[libSel.value] = parsed;
+    impSave();
+    impRebuild();
+    panel.classList.remove('on');
+  });
+
+  resetBtn.addEventListener('click', function(){
+    Object.keys(IMP).forEach(function(k){ delete IMP[k]; });
+    impSave();
+    impRebuild();
+    parsed = null;
+    applyBtn.disabled = true;
+    fileIn.value = '';
+    impRender(null);
+  });
+}
+
 function initDocData(){
   const identMap = { rk:'公民身份证件号码', fr:'统一社会信用代码', xy:'统一社会信用代码',
     dl:'地理实体编码', hy:'公民身份证件号码', sw:'公民身份证件号码' };
   Object.keys(DOC_DATA).forEach(function(k){
     const L = LIBS[k];
+    if (IMP[k]){ applyImpLib(k, L); return; }
     const rows = DOC_DATA[k].map(function(r){
       return [r[0].replace(/\s+/g, ''), normWay(r[1])].concat(r.slice(2));
     });
@@ -2709,6 +3259,7 @@ function isGenericField(f){
 
 /* R32：治理入库量按数源部门分摊 —— 以各部门接入量为基准按交替系数增减（有增有减），合计归一化到 cs.gov，与顶部治理后数据量同源 */
 function unitGovList(L){
+  if (IMP[L.key]) return unitGovListImp(L);
   const cs = classStats(L);
   const list = L.units.map(function(u, i){
     const acc = yi2wan(u.v);
@@ -2722,6 +3273,7 @@ function unitGovList(L){
 }
 
 function classStats(L){
+  if (IMP[L.key]) return classStatsImp(L);
   const tax = TAXONOMY[L.key] || [];
   const pre = L.key + '|';
   const dirs = Object.keys(DOC_FIELDS).filter(function(k){ return k.indexOf(pre) === 0; })
@@ -3153,8 +3705,8 @@ const RULE_CYCLES = ['每日','每周','每月','实时'];
 /* 规则严重级别与启用状态（配置态口径，不含任何执行结果） */
 const SEV_PATTERN = ['严重','重要','一般','一般','重要','一般','严重','一般','重要','一般'];
 const RULE_SEVS = ['严重','重要','一般'];
-/* 规则总清单真实统计：按目标表编号分组（t=表号 lib=归属库 n=去重规则数 dims=六维[规范/完整/准确/时效/一致/唯一] f=覆盖字段数） */
-const RULE_TABLES=[{"t":"3","lib":"rk","n":35,"dims":[12,10,7,1,5,0],"f":10},{"t":"4","lib":"rk","n":36,"dims":[13,11,6,2,4,0],"f":31},{"t":"5","lib":"rk","n":16,"dims":[4,4,5,2,1,0],"f":11},{"t":"19","lib":"rk","n":22,"dims":[3,8,5,4,2,0],"f":18},{"t":"21","lib":"rk","n":6,"dims":[1,2,3,0,0,0],"f":4},{"t":"22","lib":"rk","n":12,"dims":[2,3,4,2,1,0],"f":13},{"t":"23","lib":"rk","n":4,"dims":[0,1,0,2,1,0],"f":7},{"t":"24","lib":"rk","n":18,"dims":[8,2,2,4,2,0],"f":13},{"t":"27","lib":"rk","n":5,"dims":[0,0,2,2,1,0],"f":5},{"t":"28","lib":"rk","n":7,"dims":[3,1,2,1,0,0],"f":4},{"t":"29","lib":"rk","n":10,"dims":[1,3,2,2,2,0],"f":9},{"t":"30","lib":"rk","n":3,"dims":[2,1,0,0,0,0],"f":3},{"t":"31","lib":"rk","n":9,"dims":[0,1,3,3,2,0],"f":7},{"t":"32","lib":"rk","n":20,"dims":[9,3,3,2,3,0],"f":8},{"t":"33","lib":"rk","n":1,"dims":[0,0,0,1,0,0],"f":1},{"t":"34","lib":"rk","n":5,"dims":[0,2,2,1,0,0],"f":5},{"t":"38","lib":"rk","n":12,"dims":[1,3,4,2,2,0],"f":20},{"t":"42","lib":"rk","n":6,"dims":[0,0,3,1,2,0],"f":7},{"t":"44","lib":"rk","n":51,"dims":[18,18,12,2,1,0],"f":37},{"t":"45","lib":"rk","n":5,"dims":[2,1,1,0,1,0],"f":6},{"t":"46","lib":"sw","n":53,"dims":[14,16,5,6,11,1],"f":46},{"t":"47","lib":"rk","n":19,"dims":[5,8,5,1,0,0],"f":9},{"t":"48","lib":"rk","n":6,"dims":[0,3,1,2,0,0],"f":7},{"t":"49","lib":"rk","n":24,"dims":[7,9,4,2,2,0],"f":13},{"t":"50","lib":"rk","n":8,"dims":[0,1,3,2,2,0],"f":7},{"t":"52","lib":"rk","n":21,"dims":[4,10,3,3,1,0],"f":14},{"t":"53","lib":"rk","n":16,"dims":[4,4,4,3,1,0],"f":7},{"t":"54","lib":"rk","n":25,"dims":[7,7,7,3,0,1],"f":14},{"t":"55","lib":"rk","n":16,"dims":[0,3,6,3,3,1],"f":13},{"t":"56","lib":"rk","n":35,"dims":[21,3,5,2,4,0],"f":37},{"t":"—","lib":"rk","n":14,"dims":[5,3,6,0,0,0],"f":5},{"t":"15","lib":"rk","n":8,"dims":[1,3,3,1,0,0],"f":4},{"t":"12","lib":"rk","n":6,"dims":[4,0,2,0,0,0],"f":1},{"t":"13","lib":"rk","n":4,"dims":[1,2,1,0,0,0],"f":2},{"t":"14","lib":"rk","n":12,"dims":[5,6,0,1,0,0],"f":5},{"t":"17","lib":"sw","n":5,"dims":[0,3,2,0,0,0],"f":4},{"t":"18","lib":"hy","n":19,"dims":[12,7,0,0,0,0],"f":10},{"t":"43","lib":"rk","n":23,"dims":[12,11,0,0,0,0],"f":11}];
+/* 规则总清单真实统计：按表分组（t=原表号 lib=归属库 n=去重规则数 dims=六维[规范/完整/准确/时效/一致/唯一] f=覆盖字段数 dir=数据目录 tbl=表名称） */
+const RULE_TABLES=[{"t":"3","lib":"rk","n":35,"dims":[12,10,7,1,5,0],"f":10,"dir":"","tbl":""},{"t":"4","lib":"rk","n":36,"dims":[13,11,6,2,4,0],"f":31,"dir":"","tbl":""},{"t":"5","lib":"rk","n":16,"dims":[4,4,5,2,1,0],"f":11,"dir":"","tbl":""},{"t":"19","lib":"rk","n":22,"dims":[3,8,5,4,2,0],"f":18,"dir":"","tbl":""},{"t":"21","lib":"rk","n":6,"dims":[1,2,3,0,0,0],"f":4,"dir":"","tbl":""},{"t":"22","lib":"rk","n":12,"dims":[2,3,4,2,1,0],"f":13,"dir":"","tbl":""},{"t":"23","lib":"rk","n":4,"dims":[0,1,0,2,1,0],"f":7,"dir":"","tbl":""},{"t":"24","lib":"rk","n":18,"dims":[8,2,2,4,2,0],"f":13,"dir":"","tbl":""},{"t":"27","lib":"rk","n":5,"dims":[0,0,2,2,1,0],"f":5,"dir":"","tbl":""},{"t":"28","lib":"rk","n":7,"dims":[3,1,2,1,0,0],"f":4,"dir":"","tbl":""},{"t":"29","lib":"rk","n":10,"dims":[1,3,2,2,2,0],"f":9,"dir":"","tbl":""},{"t":"30","lib":"rk","n":3,"dims":[2,1,0,0,0,0],"f":3,"dir":"","tbl":""},{"t":"31","lib":"rk","n":9,"dims":[0,1,3,3,2,0],"f":7,"dir":"","tbl":""},{"t":"32","lib":"rk","n":20,"dims":[9,3,3,2,3,0],"f":8,"dir":"","tbl":""},{"t":"33","lib":"rk","n":1,"dims":[0,0,0,1,0,0],"f":1,"dir":"","tbl":""},{"t":"34","lib":"rk","n":5,"dims":[0,2,2,1,0,0],"f":5,"dir":"","tbl":""},{"t":"38","lib":"rk","n":12,"dims":[1,3,4,2,2,0],"f":20,"dir":"","tbl":""},{"t":"42","lib":"rk","n":6,"dims":[0,0,3,1,2,0],"f":7,"dir":"","tbl":""},{"t":"44","lib":"rk","n":51,"dims":[18,18,12,2,1,0],"f":37,"dir":"","tbl":""},{"t":"45","lib":"rk","n":5,"dims":[2,1,1,0,1,0],"f":6,"dir":"","tbl":""},{"t":"46","lib":"sw","n":53,"dims":[14,16,5,6,11,1],"f":46,"dir":"","tbl":""},{"t":"47","lib":"rk","n":19,"dims":[5,8,5,1,0,0],"f":9,"dir":"","tbl":""},{"t":"48","lib":"rk","n":6,"dims":[0,3,1,2,0,0],"f":7,"dir":"","tbl":""},{"t":"49","lib":"rk","n":24,"dims":[7,9,4,2,2,0],"f":13,"dir":"","tbl":""},{"t":"50","lib":"rk","n":8,"dims":[0,1,3,2,2,0],"f":7,"dir":"","tbl":""},{"t":"52","lib":"rk","n":21,"dims":[4,10,3,3,1,0],"f":14,"dir":"","tbl":""},{"t":"53","lib":"rk","n":16,"dims":[4,4,4,3,1,0],"f":7,"dir":"","tbl":""},{"t":"54","lib":"rk","n":25,"dims":[7,7,7,3,0,1],"f":14,"dir":"","tbl":""},{"t":"55","lib":"rk","n":16,"dims":[0,3,6,3,3,1],"f":13,"dir":"","tbl":""},{"t":"56","lib":"rk","n":35,"dims":[21,3,5,2,4,0],"f":37,"dir":"","tbl":""},{"t":"—","lib":"rk","n":14,"dims":[5,3,6,0,0,0],"f":5,"dir":"","tbl":""},{"t":"15","lib":"rk","n":8,"dims":[1,3,3,1,0,0],"f":4,"dir":"","tbl":""},{"t":"12","lib":"rk","n":6,"dims":[4,0,2,0,0,0],"f":1,"dir":"","tbl":""},{"t":"13","lib":"rk","n":4,"dims":[1,2,1,0,0,0],"f":2,"dir":"","tbl":""},{"t":"14","lib":"rk","n":12,"dims":[5,6,0,1,0,0],"f":5,"dir":"","tbl":""},{"t":"17","lib":"sw","n":5,"dims":[0,3,2,0,0,0],"f":4,"dir":"","tbl":""},{"t":"18","lib":"hy","n":19,"dims":[12,7,0,0,0,0],"f":10,"dir":"","tbl":""},{"t":"43","lib":"rk","n":23,"dims":[12,11,0,0,0,0],"f":11,"dir":"","tbl":""}];
 
 function govWay(i){ return GOV_WAY[i % GOV_WAY.length]; }
 function govFreq(i){ return GOV_FREQ[i % GOV_FREQ.length]; }
@@ -3170,9 +3722,11 @@ function provCls(m){
 }
 
 function buildRules(L){
-  /* 规则总清单口径：按表(目标表编号)分组，每表规则数/六维分布全部来自真实清单统计。
+  if (IMP[L.key]) return buildRulesImp(L);
+  /* 规则挂载对象为「数据目录 + 表名称」；每表规则数/六维分布来自真实清单统计。
      RULE_TABLES.dims 顺序 = [规范性,完整性,准确性,时效性,一致性,唯一性]；
-     RULE_TYPES 顺序 = [唯一性(0),规范性(1),一致性(2),完整性(3),时效性(4),准确性(5)] */
+     RULE_TYPES 顺序 = [唯一性(0),规范性(1),一致性(2),完整性(3),时效性(4),准确性(5)]
+     行结构：[规则名称, 规则类型, 数据目录, 表名称, 适用字段, 执行周期] */
   const tabs = (typeof RULE_TABLES !== 'undefined' ? RULE_TABLES : []).filter(function(x){ return x.lib === L.key; });
   if (!tabs.length) return [];
   const subs = SUBTABLES[L.key] || [];
@@ -3191,11 +3745,10 @@ function buildRules(L){
         out.push([
           f + RULE_VERB[ty] + '校验',
           RULE_TYPES[ty],
-          '表' + x.t,
+          x.dir || '',
+          x.tbl || '',
           f,
-          RULE_CYCLES[k % RULE_CYCLES.length],
-          SEV_PATTERN[k % SEV_PATTERN.length],
-          '已启用'
+          RULE_CYCLES[k % RULE_CYCLES.length]
         ]);
         k++;
       }
@@ -3205,20 +3758,23 @@ function buildRules(L){
 }
 /* 规则总清单：某库覆盖字段数（各表字段去重累加，真实统计值） */
 function ruleFieldCount(L){
+  if (IMP[L.key]) return impRuleTables(L).reduce(function(a, x){ return a + x.f; }, 0);
   return (typeof RULE_TABLES !== 'undefined' ? RULE_TABLES : [])
     .filter(function(x){ return x.lib === L.key; })
     .reduce(function(a, x){ return a + x.f; }, 0);
 }
-/* 规则总清单：某库目标表数 */
+/* 规则总清单：某库表数 */
 function ruleTableCount(L){
+  if (IMP[L.key]) return impRuleTables(L).length;
   return (typeof RULE_TABLES !== 'undefined' ? RULE_TABLES : [])
     .filter(function(x){ return x.lib === L.key; }).length;
 }
 /* 规则总清单：某库各表覆盖字段数（真实） */
 function ruleFieldByTable(L){
+  if (IMP[L.key]) return impRuleTables(L);
   return (typeof RULE_TABLES !== 'undefined' ? RULE_TABLES : [])
     .filter(function(x){ return x.lib === L.key; })
-    .map(function(x){ return { t:x.t, f:x.f }; });
+    .map(function(x){ return { t:x.t, f:x.f, dir:x.dir || '', tbl:x.tbl || '' }; });
 }
 
 function buildTargets(L){
@@ -3298,10 +3854,8 @@ function stag(t){ return '<span class="sevtag ' + (RSEV_CLS[t] || 's3') + '">' +
 
 function ruleRows(){
   let rows = govCache.rules.map(function(r, i){ return { r:r, i:i }; });
-  if (govState.rtable) rows = rows.filter(function(x){ return x.r[2] === govState.rtable; });
+  if (govState.rdir) rows = rows.filter(function(x){ return x.r[2] === govState.rdir; });
   if (govState.rtype) rows = rows.filter(function(x){ return x.r[1] === govState.rtype; });
-  if (govState.rsev) rows = rows.filter(function(x){ return x.r[5] === govState.rsev; });
-  if (govState.roff) rows = rows.filter(function(x){ return x.r[6] !== '已启用'; });
   return rows;
 }
 
@@ -3311,14 +3865,13 @@ function paintRules(){
   if (govState.rpage > pages) govState.rpage = pages;
   const start = (govState.rpage - 1) * per;
   const html = rows.slice(start, start + per).map(function(x, i){
-    const r = x.r, idx = x.i, on = r[6] === '已启用';
-    return '<tr class="' + (on ? '' : 'off-row') + '"><td class="seq">' + (start + i + 1) + '</td>'
-      + '<td class="nm" title="' + r[0] + '">' + r[0] + '<span class="rmeta">' + r[4] + '</span></td>'
+    const r = x.r, idx = x.i;
+    return '<tr><td class="seq">' + (start + i + 1) + '</td>'
+      + '<td class="nm" title="' + r[0] + '">' + r[0] + '<span class="rmeta">' + r[5] + '</span></td>'
       + '<td>' + rtag(r[1]) + '</td>'
-      + '<td><button class="tbl-tag" data-rule="' + idx + '" title="' + r[2] + ' · 字段：' + r[3] + '">'
-      + r[2] + '</button></td>'
-      + '<td class="rf" title="' + r[3] + '">' + r[3] + '</td>'
-      + '<td>' + stag(r[5]) + '</td></tr>';
+      + '<td title="' + (r[2] || '') + '">' + (r[2] || '—') + '</td>'
+      + '<td title="' + (r[3] || '') + '">' + (r[3] || '—') + '</td>'
+      + '<td class="rf" title="' + r[4] + '">' + r[4] + '</td></tr>';
   }).join('');
   const body = document.getElementById('ruleBody');
   const pager = document.getElementById('rulePager');
@@ -3326,14 +3879,14 @@ function paintRules(){
   if (body) body.innerHTML = html || '<tr><td colspan="6"><div class="empty">暂无符合条件的规则</div></td></tr>';
   if (pager) pager.innerHTML = govPager('rules', govState.rpage, pages, rows.length, per)
     + '<span class="jump">跳至 <input type="number" id="ruleJump" min="1" max="' + pages + '" value="' + govState.rpage + '"> 页</span>';
-  if (n) n.textContent = '共 ' + rows.length + ' 条' + (govState.rtable ? ' · ' + govState.rtable : '');
+  if (n) n.textContent = '共 ' + rows.length + ' 条' + (govState.rdir ? ' · ' + govState.rdir : '');
 }
 
-function openRuleModal(table){
+function openRuleModal(dir){
   const m = document.getElementById('ruleModal');
   if (!m) return;
   govState.rpage = 1;
-  govState.rtable = table || '';
+  govState.rdir = dir || '';
   const sel = document.getElementById('ruleTypeSel');
   if (sel && sel.options.length <= 1){
     RULE_TYPES.forEach(function(t){
@@ -3342,24 +3895,10 @@ function openRuleModal(table){
       sel.appendChild(o);
     });
   }
-  const ssel = document.getElementById('ruleSevSel');
-  if (ssel && ssel.options.length <= 1){
-    RULE_SEVS.forEach(function(t){
-      const o = document.createElement('option');
-      o.value = t; o.textContent = t;
-      ssel.appendChild(o);
-    });
-  }
   if (!m.dataset.bound){
     m.dataset.bound = '1';
     document.getElementById('ruleTypeSel').addEventListener('change', function(){
       govState.rtype = this.value; govState.rpage = 1; paintRules();
-    });
-    document.getElementById('ruleSevSel').addEventListener('change', function(){
-      govState.rsev = this.value; govState.rpage = 1; paintRules();
-    });
-    document.getElementById('ruleOnlyOff').addEventListener('change', function(){
-      govState.roff = this.checked; govState.rpage = 1; paintRules();
     });
     m.addEventListener('change', function(e){
       if (e.target && e.target.id === 'ruleJump'){
@@ -3401,6 +3940,7 @@ function paintTargets(L){
 /* 治理成果：以治理后数据量为总盘，按治理子表记录数（r，万条）分摊到各表；
    单表质量率取 95.0%~99.4%（确定性哈希），正常 / 脏数据 / 达标率 / 检出问题数由同一组数派生，前后可对账 */
 function buildQuality(L){
+  if (IMP[L.key]) return buildQualityImp(L);
   const subs = SUBTABLES[L.key] || [];
   const seen = {}, list = [];
   subs.forEach(function(s){
@@ -3457,13 +3997,11 @@ function renderGovern(L){
   const g = L.gov;
   const subs = SUBTABLES[L.key] || [];
   const subFields = subs.reduce(function(s, x){ return s + x.fields.length; }, 0);
-  /* 配置态统计：启用率 / 覆盖表数 / 类型分布 / 严重级别分布（不含任何执行结果） */
+  /* 配置态统计：覆盖表数 / 类型分布（不含任何执行结果） */
   const total = govCache.rules.length || 1;
-  const onCount = govCache.rules.filter(function(r){ return r[6] === '已启用'; }).length;
-  const onRate = Math.round(onCount / total * 100);
   const coverTables = (function(){
     const seen = {};
-    govCache.rules.forEach(function(r){ seen[r[2]] = 1; });
+    govCache.rules.forEach(function(r){ seen[(r[2] || '—') + '|' + (r[3] || '—')] = 1; });
     return Object.keys(seen).length;
   })();
   /* 概览三指标与「治理成果汇总」严格错开：汇总负责成果产出与启用率，概览只讲规则体系结构 */
@@ -3485,21 +4023,6 @@ function renderGovern(L){
       + '<span class="qn">' + t + '</span>'
       + '<span class="qbar"><i style="width:' + (n ? Math.max(6, Math.round(rcnt[t] / rmax * 100)) : 0) + '%"></i></span>'
       + '<span class="qnum"><b class="num">' + n + '</b>条</span></div>';
-  }).join('');
-  const scnt = {};
-  RULE_SEVS.forEach(function(t){ scnt[t] = 0; });
-  let sevOther = 0;
-  govCache.rules.forEach(function(r){
-    if (scnt[r[5]] !== undefined) scnt[r[5]] += 1; else sevOther++;
-  });
-  /* v34 字典外严重级别（如填报的「-」）归入「其他」，不再静默丢弃 */
-  const sevItems = RULE_SEVS.map(function(t, i){ return { t:t, n:scnt[t], c:'sv' + (i + 1) }; });
-  if (sevOther) sevItems.push({ t:'其他', n:sevOther, c:'sv4' });
-  const sevBar = sevItems.map(function(x){
-    return '<i class="' + x.c + '" style="width:' + (x.n / total * 100).toFixed(2) + '%" title="' + x.t + ' ' + x.n + ' 条"></i>';
-  }).join('');
-  const sevLegend = sevItems.map(function(x){
-    return '<span class="sl"><i class="' + x.c + '"></i>' + x.t + '<b class="num">' + x.n + '</b>条</span>';
   }).join('');
   const sts = [];
   L.units.forEach(function(u){
@@ -3775,19 +4298,23 @@ function fieldList(fields, chk){
 function openRuleDrawer(idx, target){
   const r = govCache.rules[idx];
   if (!r) return;
-  const on = r[6] === '已启用';
-  const sub = (SUBTABLES[govState.lib] || []).find(function(s){ return s.n === r[2]; });
-  const fields = sub ? sub.fields : [];
+  const dir = r[2] || '', tbl = r[3] || '';
+  const pre = govState.lib + '|' + dir.replace(/\s+/g, '') + '|';
+  const seen = {}, fields = [];
+  Object.keys(DOC_FIELDS).forEach(function(k){
+    if (k.indexOf(pre) !== 0) return;
+    (DOC_FIELDS[k] || []).forEach(function(f){ if (!seen[f]){ seen[f] = 1; fields.push(f); } });
+  });
   showDetail(target, '规则详情',
       '<div class="dw-title">' + r[0] + '<span class="rtype">' + r[1] + '</span></div>'
     + '<div class="dw-sec first"><h4>基础信息</h4><dl class="dw-grid">'
-    +   '<dt>适用表</dt><dd>' + r[2] + '</dd>'
-    +   '<dt>数据目录</dt><dd>' + (sub ? sub.src : '—') + '</dd>'
-    +   '<dt>适用字段</dt><dd>' + r[3] + '</dd>'
+    +   '<dt>数据目录</dt><dd>' + (dir || '—') + '</dd>'
+    +   '<dt>表名称</dt><dd>' + (tbl || '—') + '</dd>'
+    +   '<dt>适用字段</dt><dd>' + r[4] + '</dd>'
     +   '<dt>规则类型</dt><dd>' + r[1] + '</dd>'
-    +   '<dt>执行周期</dt><dd>' + r[4] + '</dd>'
+    +   '<dt>执行周期</dt><dd>' + r[5] + '</dd>'
     + '</dl></div>'
-    + '<div class="dw-sec"><h4>关联资源 · 适用表数据项清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
+    + '<div class="dw-sec"><h4>关联资源 · 目录数据项清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
 }
 
 function openTargetDrawer(idx, target){
@@ -4112,21 +4639,27 @@ function buildMidSpec(kind, ctx){
     const rules = kind === 'ruletype' ? govCache.rules.filter(function(r){ return r[1] === d.t; }) : govCache.rules;
     return { title:kind === 'ruletype' ? d.t + '规则清单' : '规则清单', note:'共 ' + rules.length + ' 条规则', fit:true,
       cols:[C('序号','c','8%'),C('规则名称','l','50%'),C('类型','l','12%'),C('适用字段','l','30%')],
-      rows:rules.map(function(r,i){ return { cells:[i+1, mEsc(r[0]), mEsc(r[1]), mEsc(r[3] || '—')], act:rAct(r) }; }) };
+      rows:rules.map(function(r,i){ return { cells:[i+1, mEsc(r[0]), mEsc(r[1]), mEsc(r[4] || '—')], act:rAct(r) }; }) };
   }
   if (kind === 'rulefields'){
     const fs = ruleFieldByTable(L);
-    return { title:'规则覆盖数据项（按目标表）', note:'共 ' + ruleFieldCount(L) + ' 项字段 · ' + fs.length + ' 张表',
-      cols:[C('序号','c','10%'),C('目标表','l','56%'),C('覆盖数据项(项)','r','34%')],
-      rows:fs.map(function(x,i){ return { cells:[i+1, mEsc('表'+x.t), x.f] }; }) };
+    return { title:'规则覆盖数据项（按数据目录）', note:'共 ' + ruleFieldCount(L) + ' 项字段 · ' + fs.length + ' 张表',
+      cols:[C('序号','c','8%'),C('数据目录','l','36%'),C('表名称','l','32%'),C('覆盖数据项(项)','r','24%')],
+      rows:fs.map(function(x,i){ return { cells:[i+1, mEsc(x.dir || '—'), mEsc(x.tbl || '—'), x.f] }; }) };
   }
   if (kind === 'rulerpert'){
     const cnt = {};
-    govCache.rules.forEach(function(r){ cnt[r[2]] = (cnt[r[2]] || 0) + 1; });
+    govCache.rules.forEach(function(r){
+      const k = (r[2] || '—') + '\u0001' + (r[3] || '—');
+      cnt[k] = (cnt[k] || 0) + 1;
+    });
     const keys = Object.keys(cnt).sort(function(a,b){ return cnt[b] - cnt[a]; });
     return { title:'各表规则数分布', note:'共 ' + keys.length + ' 张表',
-      cols:[C('序号','c','10%'),C('目标表','l','72%'),C('规则数(条)','r','18%')],
-      rows:keys.map(function(t,i){ return { cells:[i+1, mEsc(t), cnt[t]] }; }) };
+      cols:[C('序号','c','8%'),C('数据目录','l','36%'),C('表名称','l','32%'),C('规则数(条)','r','24%')],
+      rows:keys.map(function(k,i){
+        const p = k.split('\u0001');
+        return { cells:[i+1, mEsc(p[0]), mEsc(p[1]), cnt[k]] };
+      }) };
   }
   if (kind === 'qualityok' || kind === 'qualitybad' || kind === 'qualityrate'){
     const col = kind === 'qualityok' ? 'ok' : (kind === 'qualitybad' ? 'bad' : 'rate');
@@ -4173,7 +4706,7 @@ function openLookup(kind, libKey, el){
   };
   const rlRows = function(list){
     return list.map(function(r){
-      return { n:r[0], meta:r[1] + ' · ' + r[2],
+      return { n:r[0], meta:r[1] + ' · ' + (r[2] || '—') + ' · ' + (r[3] || '—'),
         act:' data-rule="' + govCache.rules.indexOf(r) + '"' };
     });
   };
@@ -4297,13 +4830,16 @@ function openLookup(kind, libKey, el){
   }
   if (kind === 'rulefields'){
     const fs = ruleFieldByTable(L);
-    title = '规则覆盖数据项（按目标表）';
+    title = '规则覆盖数据项（按数据目录）';
     body = lkSec('共 ' + ruleFieldCount(L) + ' 项字段 · ' + fs.length + ' 张表',
-      fs.map(function(x){ return { n:'表'+x.t, meta:x.f + ' 项字段' }; }));
+      fs.map(function(x){ return { n:(x.dir || '—') + ' · ' + (x.tbl || '—'), meta:x.f + ' 项字段' }; }));
   }
   if (kind === 'rulerpert'){
     const cnt = {};
-    govCache.rules.forEach(function(r){ cnt[r[2]] = (cnt[r[2]] || 0) + 1; });
+    govCache.rules.forEach(function(r){
+      const k = (r[2] || '—') + ' · ' + (r[3] || '—');
+      cnt[k] = (cnt[k] || 0) + 1;
+    });
     title = '各表规则数分布';
     body = lkSec('共 ' + Object.keys(cnt).length + ' 张表', Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; }).map(function(t){
       return { n:t, meta:cnt[t] + ' 条规则' };
@@ -4405,11 +4941,14 @@ document.addEventListener('keydown', function(e){
 /* ============================================================
    初始化
    ============================================================ */
+impSnapshot();
+impLoad();
 initDocData();
 renderHome();
 fit();
 if (!location.hash) location.replace('#/home');
 route();
+impBind();
 
 /* ===== 第九轮：列表表头排序（视图层，翻页/重绘后复位） ===== */
 function sortByCol(th){
