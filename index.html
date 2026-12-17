@@ -1684,12 +1684,13 @@ th.sort-desc::after{content:'\25BC';font-size:9px;color:#1677FF;margin-left:4px}
 .apis:hover .pager,.daily:hover .pager,.govunits:hover .pager,.govtbls:hover .pager,
 #ruleModal .rm-box:hover .pager{opacity:1;visibility:visible}
 
-/* ===== 悬浮分页浮层：不占位，列表铺满模块，hover 浮层盖住最后一行 ===== */
+/* ===== 悬浮分页浮层：保留视觉悬浮，空白区鼠标事件穿透到最后一行数据 ===== */
 .apis,.daily,.govunits,.govtbls{position:relative}
 .apis .pager,.daily .pager,.govunits .pager,.govtbls .pager{
-  position:absolute;left:0;right:0;bottom:0;z-index:6;margin:0;padding-top:16px;
+  position:absolute;left:0;right:0;bottom:0;z-index:6;margin:0;padding-top:16px;pointer-events:none;
   background:linear-gradient(0deg,#fff 62%,rgba(255,255,255,.94) 82%,rgba(255,255,255,0));
 }
+.pager button,.pager input,.pager .jump{pointer-events:auto}
 
 /* ===== 第十六轮 B：列表铺满模块——治理成果/今日调用行高撑开 ===== */
 .govtbls .res-table td{padding:21px 8px}
@@ -2330,12 +2331,11 @@ const GEN_RULES = [
   ['其他通用类', ['备注','数据来源','来源']]
 ];
 
-/* 万条 / 万次 统一单位数值格式：最多 1 位小数、去尾零、千分位 */
+/* 万条 / 万次统一数值格式：默认两位小数并保留尾零，整数项可显式传 0 */
 function fmtWan(n, dec){
   const x = Number(n);
   if (!isFinite(x)) return '—';
-  let s = x.toFixed(dec == null ? 1 : dec);
-  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  let s = x.toFixed(dec == null ? 2 : dec);
   const neg = s.charAt(0) === '-';
   if (neg) s = s.slice(1);
   const p = s.split('.');
@@ -2348,7 +2348,7 @@ function volAuto(n, dec){
   const x = Number(n);
   if (!isFinite(x)) return { v:'—', u:'万条' };
   if (Math.abs(x) >= 10000) return { v:fmtWan(x / 10000, 2), u:'亿条' };
-  return { v:fmtWan(x, dec == null ? 1 : dec), u:'万条' };
+  return { v:fmtWan(x, dec == null ? 2 : dec), u:'万条' };
 }
 function accWan(L){ return yi2wan(L.metrics[0].v); }
 function coreWan(L){ return parseFloat(L.core.v) || 0; }
@@ -2762,7 +2762,138 @@ function impNum(v){ const n = parseFloat(String(v == null ? '' : v).replace(/[,�
 function impSplitFields(s){
   return String(s || '').split(/[、,，;；]/).map(function(x){ return x.trim(); }).filter(Boolean);
 }
+function impSplitFieldsDatamap(s){
+  /* 新版 N 列公式只按顿号计数，字段名中的逗号/分号不作为分隔符。 */
+  return String(s || '').split('、').map(function(x){ return x.trim(); }).filter(Boolean);
+}
+/* 分类单元格兼容「A」「A｜基本信息」「A | 基本信息」「A基本信息」等写法；
+   代码与名称分别保存，避免把整段文字误当分类代码。 */
+function impParseCategory(v, libKey){
+  const s = String(v || '').trim();
+  if (!s) return { code:'', cat:'' };
+  const m = s.match(/^([A-Za-z])(?:\s*(?:[｜|丨:：\-—–、.]\s*)|\s+)?(.*)$/);
+  if (m){
+    const code = m[1].toUpperCase();
+    return { code:/^[A-K]$/.test(code) ? code : '—', cat:(m[2] || '').trim() || '未命名分类' };
+  }
+  const tax = TAXONOMY[libKey] || [];
+  for (let i = 0; i < tax.length; i++){
+    if (s === tax[i][1]) return { code:tax[i][0], cat:s };
+  }
+  return { code:'—', cat:s };
+}
+/* 新版「数据地图填报模板」：00填报信息 / 01数据接入与治理 / 02治理规则 / 04共享应用。
+   与旧版三表模板共用内部结构；01、02 的数量单位为条，04 的调用单位为次，
+   内部 APIS / SCENES 仍沿用万次，因此调用明细读入时除以 10000。 */
+function impBuildDatamap(libKey, sheets, fileName){
+  const S0 = sheets['00填报信息'], S1 = sheets['01数据接入与治理'];
+  const S3 = sheets['02治理规则'], S4 = sheets['04共享应用'];
+  const imp = { rows:[], scenes:[], rules:[], apis:[], warns:[], file:fileName || '',
+    time:new Date().toISOString(), template:'datamap' };
+  const libName = S0 && S0[5] ? (S0[5][0] || '').trim() : '';
+  if (libName && IMP_NAME2KEY[libName] && IMP_NAME2KEY[libName] !== libKey){
+    imp.warns.push({ lv:'w', msg:'00填报信息：所属库「' + libName + '」与目标库不一致，已按目标库导入' });
+  }
+  const byDir = {};
+  for (let rn = 6; rn < S1.length; rn++){
+    const c = S1[rn];
+    if (!c) continue;
+    const dir = (c[0] || '').trim(), dept = (c[1] || '').trim();
+    if (!dir && !dept) continue;
+    const fields = impSplitFieldsDatamap(c[5]);
+    const category = impParseCategory(c[2], libKey);
+    const r = {
+      row:rn, dept:dept, dir:dir,
+      code:category.code, cat:category.cat, sub:(c[3] || '').trim(), tbl:'',
+      items:c[13] !== undefined && c[13] !== '' ? impNum(c[13]) : fields.length,
+      fields:fields, acc:impNum(c[4]),
+      gov:c[14] !== undefined && c[14] !== '' ? impNum(c[14]) : impNum(c[10]) + impNum(c[11]),
+      govReported:[c[10], c[11], c[14]].some(function(v){ return v !== undefined && v !== null && String(v).trim() !== ''; }),
+      ok:impNum(c[10]), bad:impNum(c[11]),
+      way:(c[6] || '').trim(), freq:(c[7] || '').trim(), tpoint:(c[9] || '').trim(),
+      state:(c[8] || '').trim(), apiType:'查询接口', memo:(c[12] || '').trim()
+    };
+    imp.rows.push(r);
+    const d = dir.replace(/\s+/g, '');
+    if (d && !byDir[d]) byDir[d] = r;
+  }
+  const apiByName = {};
+  if (S4){
+    for (let rn = 6; rn <= 505 && rn < S4.length; rn++){
+      const c = S4[rn];
+      if (!c) continue;
+      const n = (c[0] || '').trim();
+      if (!n) continue;
+      const a = { row:rn, n:n, dir:(c[1] || '').trim(), subs:impNum(c[2]),
+        dept:(c[3] || '').trim(), way:(c[4] || '').trim(), freq:(c[5] || '').trim(),
+        tpoint:(c[6] || '').trim(), fields:impSplitFieldsDatamap(c[7]) };
+      imp.apis.push(a);
+      apiByName[n] = a;
+    }
+    for (let rn = 512; rn < S4.length; rn++){
+      const c = S4[rn];
+      if (!c) continue;
+      const n = (c[0] || '').trim(), api = (c[1] || '').trim();
+      if (!n && !api) continue;
+      const a = apiByName[api];
+      const unit = (c[2] || '').trim();
+      imp.scenes.push({ row:rn, n:n, api:api, way:(c[5] || '').trim() || '批量获取',
+        depts:unit ? 1 : 0, desc:(c[6] || '').trim(),
+        dir:(c[7] || '').trim() || (a ? a.dir : ''), tbl:'',
+        day:impNum(c[3]) / 10000, year:impNum(c[4]) / 10000,
+        callUnits:unit ? 1 : 0, callNames:unit, subs:0, memo:'' });
+    }
+  } else {
+    imp.warns.push({ lv:'w', msg:'模板缺少「04共享应用」工作表，接口与场景按空处理' });
+  }
+  const tableByDir = {};
+  if (S3){
+    for (let rn = 6; rn < S3.length; rn++){
+      const c = S3[rn];
+      if (!c) continue;
+      const name = (c[2] || '').trim();
+      if (!name) continue;
+      const dir = (c[0] || '').trim(), tbl = (c[1] || '').trim();
+      const d = dir.replace(/\s+/g, '');
+      imp.rules.push({ row:rn, dept:byDir[d] ? byDir[d].dept : '', dir:dir, tbl:tbl,
+        name:name, type:(c[3] || '').trim(), field:(c[4] || '').trim(),
+        cycle:(c[5] || '').trim(), enabled:(c[6] || '').trim(), memo:'' });
+      if (d && tbl){
+        if (!tableByDir[d]) tableByDir[d] = {};
+        tableByDir[d][tbl] = 1;
+      }
+    }
+  } else {
+    imp.warns.push({ lv:'w', msg:'模板缺少「02治理规则」工作表，治理规则按空处理' });
+  }
+  imp.rows.forEach(function(r){
+    const tables = Object.keys(tableByDir[String(r.dir).replace(/\s+/g, '')] || {});
+    if (tables.length === 1) r.tbl = tables[0];
+  });
+  /* 覆盖数据项与“大屏汇总”勾稽：不同批次模板可能按完整字段组合或单字段去重。
+     同时计算两种口径，取与工作簿汇总一致的一种，保证主指标和明细清单同源。 */
+  const summary = sheets['大屏汇总'];
+  const declaredCoverage = summary && summary[10] ? impNum(summary[10][1]) : 0;
+  if (declaredCoverage > 0){
+    const comboSet = {}, fieldSet = {};
+    imp.rules.forEach(function(r){
+      const tbl = String(r.tbl || '').trim(), field = String(r.field || '').trim();
+      if (!tbl || !field) return;
+      const base = String(r.dir || '').trim() + '\u0001' + tbl;
+      comboSet[base + '\u0001' + field] = 1;
+      impSplitFieldsDatamap(field).forEach(function(f){ fieldSet[base + '\u0001' + f] = 1; });
+    });
+    const comboN = Object.keys(comboSet).length, fieldN = Object.keys(fieldSet).length;
+    imp.coverageMode = declaredCoverage === comboN && declaredCoverage !== fieldN ? 'combo' : 'field';
+  }
+  imp.apiByName = apiByName;
+  if (!imp.rows.length) throw new Error('「01数据接入与治理」未读取到任何数据行（第 6 行起）');
+  impValidate(imp);
+  return imp;
+}
+
 function impBuild(libKey, sheets, fileName){
+  if (sheets['01数据接入与治理']) return impBuildDatamap(libKey, sheets, fileName);
   const S1 = sheets['数据资源明细'], S2 = sheets['场景服务明细'], S3 = sheets['数据治理明细'];
   if (!S1) throw new Error('缺少「数据资源明细」工作表');
   const imp = { rows: [], scenes: [], rules: [], warns: [], file: fileName || '', time: new Date().toISOString() };
@@ -2770,23 +2901,30 @@ function impBuild(libKey, sheets, fileName){
   for (let rn = 4; rn < S1.length; rn++){
     const c = S1[rn];
     if (!c) continue;
-    const memo = c[25] || '';
+    const memo = c[20] || '';
     if (memo.indexOf('示例') >= 0) continue;
     const dir = (c[3] || '').trim(), dept = (c[2] || '').trim();
     if (!dir && !dept) continue;
+    /* 模板预填了全部责任清单目录行（固化列 A/B/C/D/J/P/Q 有值，填报列全空），
+       未填报的行不得当作数据导入。判据：核心填报列是否全空 */
+    const filled = [c[4], c[5], c[6], c[7], c[8], c[10], c[11], c[12], c[13]].some(function(v){
+      return v !== undefined && v !== null && String(v).trim() !== '';
+    });
+    if (!filled){
+      imp.skipped = (imp.skipped || 0) + 1;
+      continue;
+    }
     const libName = (c[1] || '').trim();
     if (libName && IMP_NAME2KEY[libName] && IMP_NAME2KEY[libName] !== libKey){
       imp.warns.push({ lv:'w', msg:'数据资源明细 第 ' + rn + ' 行：库名称「' + libName + '」与目标库不一致，已按目标库导入' });
     }
     imp.rows.push({
       row: rn, dept: dept, dir: dir,
-      code: (c[4] || '').trim(), cat: (c[5] || '').trim(), cats: (c[6] || '').trim(),
+      code: (c[4] || '').trim(), cat: (c[5] || '').trim(), sub: (c[6] || '').trim(),
       tbl: (c[7] || '').trim(), items: impNum(c[8]), fields: impSplitFields(c[9]),
       acc: impNum(c[10]), gov: impNum(c[11]), ok: impNum(c[12]), bad: impNum(c[13]),
       way: (c[15] || '').trim(), freq: (c[16] || '').trim(), tpoint: (c[17] || '').trim(),
-      state: (c[18] || '').trim(), apiType: (c[19] || '').trim(),
-      day: impNum(c[20]), year: impNum(c[21]), callUnits: impNum(c[22]),
-      callNames: (c[23] || '').trim(), subs: impNum(c[24]), memo: memo
+      state: (c[18] || '').trim(), apiType: (c[19] || '').trim(), memo: memo
     });
   }
 
@@ -2794,13 +2932,17 @@ function impBuild(libKey, sheets, fileName){
     for (let rn = 4; rn < S2.length; rn++){
       const c = S2[rn];
       if (!c) continue;
-      const memo = c[8] || '';
+      const memo = c[13] || '';
       if (memo.indexOf('示例') >= 0) continue;
       const n = (c[2] || '').trim();
       if (!n) continue;
+      /* 一行 = 场景 × 接口：G 数据目录 / H 表名称 为外键，定位 Sheet1 的接口 */
       imp.scenes.push({
-        row: rn, n: n, way: (c[3] || '').trim() || '批量获取', eff: (c[4] || '').trim(),
-        depts: impNum(c[5]), year: impNum(c[6]), desc: (c[7] || '').trim(), memo: memo
+        row: rn, n: n, way: (c[3] || '').trim() || '批量获取',
+        depts: impNum(c[4]), desc: (c[5] || '').trim(),
+        dir: (c[6] || '').trim(), tbl: (c[7] || '').trim(),
+        day: impNum(c[8]), year: impNum(c[9]), callUnits: impNum(c[10]),
+        callNames: (c[11] || '').trim(), subs: impNum(c[12]), memo: memo
       });
     }
   } else {
@@ -2826,20 +2968,32 @@ function impBuild(libKey, sheets, fileName){
   }
 
   if (!imp.rows.length) throw new Error('「数据资源明细」未读取到任何数据行（第 4 行起）');
+  if (imp.skipped){
+    imp.warns.push({ lv:'i', msg:'数据资源明细有 ' + imp.skipped + ' 行预填目录尚未填报，已跳过' });
+  }
   impValidate(imp);
   return imp;
 }
 
 /* ---------- 导入校验（提示不阻断） ---------- */
 function impValidate(imp){
-  const byDir = {};
+  const byDir = {}, dm = imp.template === 'datamap';
   imp.rows.forEach(function(r){
     const d = String(r.dir).replace(/\s+/g, '');
     if (!byDir[d]) byDir[d] = r;
-    const line = '数据资源明细 第 ' + r.row + ' 行';
+    const line = (dm ? '01数据接入与治理' : '数据资源明细') + ' 第 ' + r.row + ' 行';
     if (!r.dir) imp.warns.push({ lv:'e', msg: line + '：数据目录为空' });
-    if (!r.code || !r.cat) imp.warns.push({ lv:'w', msg: line + '：分类代码或类目分类未填报' });
-    if (!r.tbl) imp.warns.push({ lv:'w', msg: line + '：表名称未填报' });
+    if (dm){
+      if (!r.cat) imp.warns.push({ lv:'w', msg: line + '：一级分类未填报' });
+      if (r.cat && !/^[A-K]$/.test(r.code || '')) imp.warns.push({ lv:'w', msg: line + '：分类代码须为 A—K，当前值无法识别' });
+    } else if (!r.code || !r.cat){
+      imp.warns.push({ lv:'w', msg: line + '：分类代码或类目分类未填报' });
+    }
+    if (!r.sub) imp.warns.push({ lv:'w', msg: line + '：二级分类未填报' });
+    if (String(r.sub || '').indexOf('、') >= 0){
+      imp.warns.push({ lv:'w', msg: line + '：二级分类「' + r.sub + '」含多个值，应填单值' });
+    }
+    if (!dm && !r.tbl) imp.warns.push({ lv:'w', msg: line + '：表名称未填报' });
     if (r.gov !== r.ok + r.bad){
       imp.warns.push({ lv:'w', msg: line + '：等式不成立，治理入库数据量 ' + r.gov
         + ' ≠ 正常数据条数 ' + r.ok + ' + 脏数据条数 ' + r.bad });
@@ -2848,15 +3002,40 @@ function impValidate(imp){
       imp.warns.push({ lv:'w', msg: line + '：数据项 ' + r.items + ' 项与数据项清单拆分 ' + r.fields.length + ' 项不一致' });
     }
   });
+  (imp.apis || []).forEach(function(a){
+    const d = String(a.dir || '').replace(/\s+/g, '');
+    if (d && !byDir[d]) imp.warns.push({ lv:'w', msg:'04共享应用 接口登记区 第 ' + a.row
+      + ' 行：所属目录「' + a.dir + '」在01数据接入与治理中不存在' });
+  });
+  (imp.scenes || []).forEach(function(sc){
+    const line = (dm ? '04共享应用 调用明细区' : '场景服务明细') + ' 第 ' + sc.row + ' 行';
+    if (dm && sc.api && !(imp.apiByName || {})[sc.api]){
+      imp.warns.push({ lv:'w', msg:line + '：调用接口「' + sc.api + '」未在接口登记区登记' });
+    }
+    if (!sc.dir) return;
+    const d = String(sc.dir).replace(/\s+/g, '');
+    if (!byDir[d]){
+      imp.warns.push({ lv:'w', msg: line + '：数据目录「' + sc.dir + '」在' + (dm ? '01数据接入与治理' : '数据资源明细') + '中不存在' });
+    } else if (sc.tbl && byDir[d].tbl && sc.tbl !== byDir[d].tbl){
+      imp.warns.push({ lv:'w', msg: line + '：表名称「' + sc.tbl + '」与数据资源明细同目录的「' + byDir[d].tbl + '」不一致' });
+    }
+  });
   imp.rules.forEach(function(r){
-    const line = '数据治理明细 第 ' + r.row + ' 行';
+    const line = (dm ? '02治理规则' : '数据治理明细') + ' 第 ' + r.row + ' 行';
     const d = String(r.dir).replace(/\s+/g, '');
     if (!byDir[d]){
-      imp.warns.push({ lv:'w', msg: line + '：数据目录「' + r.dir + '」在数据资源明细中不存在' });
+      imp.warns.push({ lv:'w', msg: line + '：数据目录「' + r.dir + '」在' + (dm ? '01数据接入与治理' : '数据资源明细') + '中不存在' });
     } else if (r.tbl && byDir[d].tbl && r.tbl !== byDir[d].tbl){
       imp.warns.push({ lv:'w', msg: line + '：表名称「' + r.tbl + '」与数据资源明细同目录的「' + byDir[d].tbl + '」不一致' });
     }
   });
+  if (dm){
+    const labels = { tbl:'目标表', type:'类型', field:'适用字段', cycle:'执行周期', enabled:'启用状态' };
+    Object.keys(labels).forEach(function(key){
+      const n = imp.rules.filter(function(r){ return !String(r[key] || '').trim(); }).length;
+      if (n) imp.warns.push({ lv:'w', msg:'02治理规则：' + n + ' 行' + labels[key] + '未填报，已按空值导入' });
+    });
+  }
 }
 
 /* ---------- 导入数据落到原型结构 ---------- */
@@ -2877,8 +3056,9 @@ function applyImpLib(k, L){
     const key = k + '|' + dir + '|' + dept;
     if (seen[key]) return;
     seen[key] = 1;
-    dd.push([dir, r.way || '库表', r.freq || '每日', dept, r.items, r.fields[0] || '主键']);
-    DOC_FIELDS[key] = r.fields.length ? r.fields : ['主键'];
+    dd.push([dir, r.way || '库表', r.freq || '每日', dept, r.items,
+      r.fields[0] || (imp.template === 'datamap' ? '—' : '主键')]);
+    DOC_FIELDS[key] = r.fields.length ? r.fields : (imp.template === 'datamap' ? [] : ['主键']);
   });
   DOC_DATA[k] = dd;
 
@@ -2900,45 +3080,136 @@ function applyImpLib(k, L){
     const freq = impPick(o.fs) || '每日';
     return { n:n, d:o.d, t:o.t, v:o.acc / 1e8, f:o.f, m:impPick(o.ms) || '库表', freq:freq,
       cats:o.cats, t2:impPick(o.tp) || (GOV_TIME[freq] || '—'), st:impPick(o.st) || '未填报' };
-  }).sort(function(a, b){ return b.d - a.d || b.f - a.f; });
+  }).sort(function(a, b){ return b.v - a.v || b.f - a.f || a.n.localeCompare(b.n, 'zh-CN'); });
   L.units = units;
 
-  /* 3. 共享接口：1 目录 = 1 接口，调用数据取填报值 */
+  /* 3. 共享接口。旧版：1 目录 = 1 接口；新版：以接口登记区为准，
+       调用明细按接口名称聚合，避免同目录多个接口被错误合并。 */
   let annualSum = 0;
-  APIS[k] = rows.map(function(r){
-    const dir = String(r.dir).replace(/\s+/g, '');
-    const dept = String(r.dept).replace(/\s+/g, '');
-    const flds = DOC_FIELDS[k + '|' + dir + '|' + dept] || r.fields;
-    annualSum += r.year;
-    return [dir, r.apiType || '查询接口', r.way || '库表',
-      r.day.toFixed(2), r.year.toFixed(2), String(r.callUnits), dept, null,
-      r.freq || '每日', r.items, flds, r.way || '库表', r.tpoint || ''];
+  if (imp.template === 'datamap'){
+    const callByApi = {};
+    (imp.scenes || []).forEach(function(sc){
+      const n = sc.api || '';
+      if (!n) return;
+      if (!callByApi[n]) callByApi[n] = { day:0, year:0, names:{} };
+      const o = callByApi[n];
+      o.day += sc.day; o.year += sc.year;
+      String(sc.callNames || '').split('、').forEach(function(x){
+        x = x.trim(); if (x) o.names[x] = 1;
+      });
+    });
+    APIS[k] = (imp.apis || []).map(function(a){
+      const cc = callByApi[a.n] || { day:0, year:0, names:{} };
+      annualSum += cc.year;
+      return [a.n, '查询接口', a.way || '库表', cc.day.toFixed(4), cc.year.toFixed(4),
+        String(Object.keys(cc.names).length), String(a.dept || '').replace(/\s+/g, ''), null,
+        a.freq || '每日', a.fields.length, a.fields, a.way || '库表', a.tpoint || ''];
+    });
+    imp.subTotal = (imp.apis || []).reduce(function(s, a){ return s + a.subs; }, 0);
+  } else {
+    const callByDir = {};
+    (imp.scenes || []).forEach(function(sc){
+      const d = String(sc.dir || '').replace(/\s+/g, '');
+      if (!d) return;
+      if (!callByDir[d]) callByDir[d] = { day:0, year:0, callUnits:0, subs:0, names:{} };
+      const o = callByDir[d];
+      o.day += sc.day; o.year += sc.year; o.subs += sc.subs;
+      if (sc.callUnits > o.callUnits) o.callUnits = sc.callUnits;
+      String(sc.callNames || '').split('、').forEach(function(n){
+        n = n.trim(); if (n) o.names[n] = 1;
+      });
+    });
+    APIS[k] = rows.map(function(r){
+      const dir = String(r.dir).replace(/\s+/g, '');
+      const dept = String(r.dept).replace(/\s+/g, '');
+      const flds = DOC_FIELDS[k + '|' + dir + '|' + dept] || r.fields;
+      const cc = callByDir[dir] || { day:0, year:0, callUnits:0, subs:0 };
+      annualSum += cc.year;
+      return [dir, r.apiType || '查询接口', r.way || '库表',
+        cc.day.toFixed(2), cc.year.toFixed(2), String(cc.callUnits), dept, null,
+        r.freq || '每日', r.items, flds, r.way || '库表', r.tpoint || ''];
+    });
+    imp.subTotal = (imp.scenes || []).reduce(function(a, sc){ return a + sc.subs; }, 0);
+  }
+  APIS[k].sort(function(a, b){
+    return (parseFloat(b[4]) || 0) - (parseFloat(a[4]) || 0)
+      || (parseFloat(b[3]) || 0) - (parseFloat(a[3]) || 0);
   });
   L.yearTotal = annualSum;
 
-  /* 4. 场景服务 */
-  SCENES[k] = imp.scenes.map(function(s){
-    return { n:s.n, way:s.way, depts:s.depts, calls:s.year, eff:s.eff, desc:s.desc, year:s.year };
+  /* 4. 场景服务：同一场景的多行（对应多个接口）合并，年度调用 = 该场景各接口行求和，
+        调用部门数取该场景最大值；场景年度调用合计天然等于接口年度调用合计 */
+  const scMap = {}, scOrder = [];
+  (imp.scenes || []).forEach(function(s){
+    const key = s.n;
+    if (!scMap[key]){
+      scMap[key] = { n:s.n, way:s.way, depts:s.depts, calls:0, desc:s.desc, year:0, apis:[], _units:{} };
+      scOrder.push(key);
+    }
+    const o = scMap[key];
+    o.year += s.year; o.calls += s.year;
+    if (imp.template === 'datamap'){
+      String(s.callNames || '').split('、').forEach(function(n){
+        n = n.trim(); if (n) o._units[n] = 1;
+      });
+      o.depts = Object.keys(o._units).length;
+      if (!o.desc && s.desc) o.desc = s.desc;
+    } else if (s.depts > o.depts) o.depts = s.depts;
+    if (s.dir) o.apis.push({ api:s.api || '', dir:s.dir, tbl:s.tbl, day:s.day, year:s.year,
+      callUnits:s.callUnits, callNames:s.callNames, subs:s.subs });
   });
+  SCENES[k] = scOrder.map(function(n){
+    const o = scMap[n];
+    if (imp.template === 'datamap'){
+      o.year = +o.year.toFixed(4);
+      o.calls = o.year;
+    } else {
+      o.year = +o.year.toFixed(2);
+    }
+    delete o._units;
+    return o;
+  }).sort(function(a, b){ return (b.year || 0) - (a.year || 0); });
 
-  /* 5. 治理子表（按表名称重建，供标准映射与目录详情使用） */
-  SUBTABLES[k] = rows.filter(function(r){ return r.tbl; }).map(function(r){
-    return { n:r.tbl, src:String(r.dir).replace(/\s+/g, ''), u:String(r.dept).replace(/\s+/g, ''),
-      r:(r.gov / 1e4).toFixed(1), freq:r.freq || '每日', desc:r.memo || '',
-      fields:r.fields, raw:r.gov };
-  });
+  /* 5. 治理子表。新版 01 不重复填目标表，从 02 的“所属目录＋目标表”重建；
+       目录治理量不按未知权重拆到目标表，目标表数据量显示为“—”。 */
+  if (imp.template === 'datamap'){
+    const stMap = {}, stOrder = [];
+    imp.rules.forEach(function(rule){
+      if (!rule.tbl) return;
+      const dir = String(rule.dir || '').replace(/\s+/g, '');
+      const key = dir + '\u0001' + rule.tbl;
+      if (!stMap[key]){
+        const row = rows.filter(function(r){ return String(r.dir).replace(/\s+/g, '') === dir; })[0] || {};
+        stMap[key] = { n:rule.tbl, src:dir, u:String(rule.dept || row.dept || '').replace(/\s+/g, ''),
+          r:'—', freq:row.freq || '', desc:'目标表来自治理规则；治理量按目录统计，未拆分至目标表',
+          fields:[], raw:null, _fs:{} };
+        stOrder.push(key);
+      }
+      impSplitFieldsDatamap(rule.field).forEach(function(f){
+        const o = stMap[key];
+        if (!o._fs[f]){ o._fs[f] = 1; o.fields.push(f); }
+      });
+    });
+    SUBTABLES[k] = stOrder.map(function(key){ const o = stMap[key]; delete o._fs; return o; });
+  } else {
+    SUBTABLES[k] = rows.filter(function(r){ return r.tbl; }).map(function(r){
+      return { n:r.tbl, src:String(r.dir).replace(/\s+/g, ''), u:String(r.dept).replace(/\s+/g, ''),
+        r:(r.gov / 1e4).toFixed(2), freq:r.freq || '每日', desc:r.memo || '',
+        fields:r.fields, raw:r.gov };
+    });
+  }
 
   /* 6. 顶部指标 */
   const sum = function(f){ return rows.reduce(function(a, r){ return a + f(r); }, 0); };
-  L.metrics[0].v = (sum(function(r){ return r.acc; }) / 1e8).toFixed(4);
+  L.metrics[0].v = (sum(function(r){ return r.acc; }) / 1e8).toFixed(8);
   L.metrics[0].n = '来自 ' + units.length + ' 家供数单位';
   L.metrics[1].v = String(units.length);
   L.metrics[2].v = String(sum(function(r){ return r.items; }));
   L.metrics[3].v = String(imp.rules.length);
-  L.metrics[4].v = String(sum(function(r){ return r.subs; }));
+  L.metrics[4].v = String(imp.subTotal || 0);
   L.metrics[5].v = (annualSum / 10000).toFixed(2);
   L.acc = { dirs: rows.length, depts: units.length };
-  L.share.apis = rows.length;
+  L.share.apis = APIS[k].length;
   L.share.depts = SCENES[k].reduce(function(a, x){ return a + (x.depts || 0); }, 0);
   L.gov.multi = units.length;
   L.gov.fill = [units.length, units.length];
@@ -2947,27 +3218,39 @@ function applyImpLib(k, L){
 /* ---------- 导入态下的派生统计 ---------- */
 function classStatsImp(L){
   const rows = IMP[L.key].rows;
-  const groups = {}, order = [];
+  const groups = {}, order = [], seenDir = {};
   rows.forEach(function(r){
     const code = r.code || '—';
-    if (!groups[code]){ groups[code] = { code:code, name:r.cat || '—', catsSet:{}, dirs:[], items:0, acc:0, gov:0 }; order.push(code); }
+    const sub = (r.sub || '').trim() || '未分类';
+    if (!groups[code]){ groups[code] = { code:code, name:r.cat || '—', subs:{}, subOrder:[], dirs:[], items:0, acc:0, gov:0 }; order.push(code); }
     const g = groups[code];
     if (r.cat) g.name = r.cat;
-    String(r.cats || '').split('、').forEach(function(c){ c = c.trim(); if (c) g.catsSet[c] = 1; });
+    if (!g.subs[sub]){ g.subs[sub] = { n:sub, dirs:[], fields:0 }; g.subOrder.push(sub); }
+    const sd = g.subs[sub];
     g.items += r.items; g.acc += r.acc; g.gov += r.gov;
     const dir = String(r.dir).replace(/\s+/g, ''), dept = String(r.dept).replace(/\s+/g, '');
-    g.dirs.push({ key:L.key + '|' + dir + '|' + dept, dir:dir, unit:dept, fields:r.fields,
-      code:code, sub:'', acc:r.acc / 1e4, gov:r.gov / 1e4 });
+    const dkey = L.key + '|' + dir + '|' + dept;
+    /* 与 applyImpLib 的 DOC_DATA 去重口径一致：同目录同部门视为一条，避免重复计入 */
+    if (seenDir[dkey]) return;
+    seenDir[dkey] = 1;
+    const d = { key:dkey, dir:dir, unit:dept, fields:r.fields,
+      code:code, sub:sub, acc:r.acc / 1e4, gov:r.gov / 1e4 };
+    g.dirs.push(d); sd.dirs.push(d); sd.fields += r.fields.length;
   });
   const out = order.map(function(code){
     const g = groups[code];
-    const names = Object.keys(g.catsSet);
-    const label = names.join('、') || '—';
+    const subDetail = g.subOrder.map(function(n){ return g.subs[n]; });
+    const label = g.subOrder.join('、') || '—';
+    g.dirs.sort(function(a, b){ return b.acc - a.acc || b.gov - a.gov; });
+    subDetail.forEach(function(s){
+      s.dirs.sort(function(a, b){ return b.acc - a.acc || b.gov - a.gov; });
+      s._acc = s.dirs.reduce(function(sum, d){ return sum + d.acc; }, 0);
+    });
+    subDetail.sort(function(a, b){ return b._acc - a._acc || b.fields - a.fields; });
     return { code:code, name:g.name, cats:label, catsTitle:label,
-      items:g.items, dirs:g.dirs,
-      subDetail:[{ n:label, dirs:g.dirs, fields:g.items }],
+      items:g.items, dirs:g.dirs, subDetail:subDetail,
       acc:g.acc / 1e4, gov:g.gov / 1e4 };
-  });
+  }).sort(function(a, b){ return b.acc - a.acc || b.gov - a.gov || a.code.localeCompare(b.code); });
   const acc = rows.reduce(function(a, r){ return a + r.acc; }, 0) / 1e4;
   const gov = rows.reduce(function(a, r){ return a + r.gov; }, 0) / 1e4;
   return { rows:out, total:out.reduce(function(a, r){ return a + r.items; }, 0), generic:0, acc:acc, gov:gov };
@@ -2986,23 +3269,33 @@ function unitGovListImp(L){
   list.sort(function(a, b){ return b.gov - a.gov; });
   return list;
 }
+function fmtQualityRate(v){ return v == null ? '—' : Number(v).toFixed(2); }
 function buildQualityImp(L){
   const src = IMP[L.key].rows;
   const rows = src.map(function(r){
-    const sum = r.ok + r.bad;
+    const sum = r.ok + r.bad, reported = r.govReported !== false;
     return { u:String(r.dept).replace(/\s+/g, ''), dir:String(r.dir).replace(/\s+/g, ''),
-      ok:r.ok / 1e4, bad:r.bad, rate:sum ? r.ok / sum * 100 : 0 };
+      ok:r.ok / 1e4, bad:r.bad, rate:reported && sum ? r.ok / sum * 100 : null };
   });
   const okAll = src.reduce(function(a, r){ return a + r.ok; }, 0);
   const badAll = src.reduce(function(a, r){ return a + r.bad; }, 0);
+  rows.sort(function(a, b){ return (b.ok * 10000 + b.bad) - (a.ok * 10000 + a.bad); });
   return { rows:rows,
     vol:src.reduce(function(a, r){ return a + r.gov; }, 0) / 1e4,
     ok:okAll / 1e4, bad:badAll,
-    rate:(okAll + badAll) ? okAll / (okAll + badAll) * 100 : 0 };
+    rate:(okAll + badAll) ? okAll / (okAll + badAll) * 100 : null };
 }
 function buildRulesImp(L){
+  const accByDir = {};
+  IMP[L.key].rows.forEach(function(r){
+    const d = String(r.dir || '').replace(/\s+/g, '');
+    accByDir[d] = Math.max(accByDir[d] || 0, r.acc || 0);
+  });
   return IMP[L.key].rules.map(function(r){
     return [r.name, r.type, r.dir, r.tbl, r.field, r.cycle];
+  }).sort(function(a, b){
+    return (accByDir[String(b[2] || '').replace(/\s+/g, '')] || 0)
+      - (accByDir[String(a[2] || '').replace(/\s+/g, '')] || 0);
   });
 }
 function impRuleTables(L){
@@ -3010,10 +3303,15 @@ function impRuleTables(L){
   IMP[L.key].rules.forEach(function(r){
     const key = (r.dir || '—') + '\u0001' + (r.tbl || '—');
     if (!map[key]){ map[key] = { t:'', f:0, dir:r.dir || '', tbl:r.tbl || '', _s:{} }; order.push(key); }
-    String(r.field || '').split('、').forEach(function(f){
-      f = f.trim();
-      if (f && !map[key]._s[f]){ map[key]._s[f] = 1; map[key].f++; }
-    });
+    const field = String(r.field || '').trim();
+    if (!field) return;
+    if (IMP[L.key].coverageMode === 'combo'){
+      if (!map[key]._s[field]){ map[key]._s[field] = 1; map[key].f++; }
+    } else {
+      impSplitFieldsDatamap(field).forEach(function(f){
+        if (f && !map[key]._s[f]){ map[key]._s[f] = 1; map[key].f++; }
+      });
+    }
   });
   return order.map(function(k){ return { t:map[k].t, f:map[k].f, dir:map[k].dir, tbl:map[k].tbl }; });
 }
@@ -3053,8 +3351,8 @@ function impRender(imp){
     box.innerHTML = '';
     return;
   }
-  msg.textContent = '已解析：数据目录 ' + imp.rows.length + ' 条 · 场景 ' + imp.scenes.length
-    + ' 个 · 规则 ' + imp.rules.length + ' 条 · 校验提示 ' + imp.warns.length + ' 条';
+  msg.textContent = '已解析：数据目录 ' + imp.rows.length + ' 条 · 场景接口记录 ' + imp.scenes.length
+    + ' 条 · 规则 ' + imp.rules.length + ' 条 · 校验提示 ' + imp.warns.length + ' 条';
   box.innerHTML = imp.warns.length
     ? imp.warns.map(function(w){
         return '<div class="ip-w ' + (w.lv === 'e' ? 'e' : 'w') + '">' + mEsc(w.msg) + '</div>';
@@ -3206,7 +3504,7 @@ function initDocData(){
        「调用部门」改为场景调用部门合计（可由场景表反查） */
     const sc = SCENES[k] || [];
     const wsum = sc.reduce(function(s, x){ return s + (x.calls || 0); }, 0) || 1;
-    sc.forEach(function(x){ x.year = +(annualSum * (x.calls || 0) / wsum).toFixed(1); });
+    sc.forEach(function(x){ x.year = +(annualSum * (x.calls || 0) / wsum).toFixed(2); });
     L.share.depts = sc.reduce(function(s, x){ return s + (x.depts || 0); }, 0);
 
     L.gov.multi = units.length;
@@ -3327,15 +3625,24 @@ function classStats(L){
   let big = 0, sumAcc = 0;
   rows.forEach(function(r, i){ if (r.items > rows[big].items) big = i; });
   rows.forEach(function(r, i){
-    r.acc = weight ? Math.round(acc * r.items / weight * 10) / 10 : 0;
+    r.acc = weight ? Math.round(acc * r.items / weight * 100) / 100 : 0;
     /* 治理入库以接入量为基准，按类交替增减 2%~8%：清洗去重会减少，关联补全会增多，符合治理实际 */
     const f = 1 + (i % 2 === 0 ? 1 : -1) * (0.02 + (hashStr(L.key + '|gov|' + r.code) % 7) / 100);
-    r.gov = Math.round(r.acc * f * 10) / 10;
+    r.gov = Math.round(r.acc * f * 100) / 100;
     const w = r.dirs.reduce(function(a,d){ return a + d.fields.length; }, 0) || 1;
     r.dirs.forEach(function(d){ d.acc = r.acc * d.fields.length / w; d.gov = r.gov * d.fields.length / w; });
+    r.dirs.sort(function(a, b){ return b.acc - a.acc || b.gov - a.gov; });
+    r.subDetail.forEach(function(s){
+      if (s.dirs){
+        s.dirs.sort(function(a, b){ return b.acc - a.acc || b.gov - a.gov; });
+        s._acc = s.dirs.reduce(function(sum, d){ return sum + d.acc; }, 0);
+      } else s._acc = 0;
+    });
+    r.subDetail.sort(function(a, b){ return (b._acc || 0) - (a._acc || 0) || (b.fields || 0) - (a.fields || 0); });
     if (i !== big) sumAcc += r.acc;
   });
-  if (rows.length) rows[big].acc = Math.round((acc - sumAcc) * 10) / 10;
+  if (rows.length) rows[big].acc = Math.round((acc - sumAcc) * 100) / 100;
+  rows.sort(function(a, b){ return b.acc - a.acc || b.gov - a.gov || a.code.localeCompare(b.code); });
   const govTotal = rows.reduce(function(a, r){ return a + r.gov; }, 0);
   return { rows: rows, total: itemTotal, generic: genTotal, acc: acc, gov: govTotal };
 }
@@ -3380,11 +3687,11 @@ function renderResource(L){
     const ai = apis.findIndex(function(x){ return x[0] === a[0] && x[6] === a[6]; });
     const yv = parseFloat(a[4]) || 0;
     const bar = (yv > 0 && maxYear > 0)
-      ? '<div class="abar2"><i style="width:' + (yv / maxYear * 100).toFixed(1) + '%"></i></div>'
+      ? '<div class="abar2"><i style="width:' + (yv / maxYear * 100).toFixed(2) + '%"></i></div>'
       : '<div class="abar2"></div>';
     return '<div class="acard" data-api="' + ai + '" title="点击查看接口详情"><div class="atop"><span class="ano2">' + (i + 1) + '</span>'
       + '<span class="aname2" title="' + a[0] + '">' + a[0] + '</span></div>'
-      + '<div class="aval2 num">' + a[4] + '<em>万次</em></div>'
+      + '<div class="aval2 num">' + fmtWan(a[4]) + '<em>万次</em></div>'
       + bar + '</div>';
   }).join('');
 
@@ -3543,7 +3850,7 @@ function paintCalls(L){
 }
 
 function paintScenes(L){
-  const rows = SCENES[L.key] || [], per = 5;
+  const rows = (SCENES[L.key] || []).slice().sort(function(a, b){ return (b.year || b.calls || 0) - (a.year || a.calls || 0); }), per = 5;
   const pages = Math.max(1, Math.ceil(rows.length / per));
   if (resState.spage > pages) resState.spage = pages;
   const start = (resState.spage - 1) * per;
@@ -3553,7 +3860,7 @@ function paintScenes(L){
       + '<td class="nm" title="' + s.n + '">' + s.n + '</td>'
       + '<td><span class="svc">' + s.way + '</span></td>'
       + '<td class="num">' + s.depts + '</td>'
-      + '<td class="num hot">' + s.year + '</td>'
+      + '<td class="num hot">' + fmtWan(s.year) + '</td>'
       + '<td class="eff" title="' + s.eff + '">' + s.eff + '</td></tr>';
   }).join('');
   const body = document.getElementById('sceneBody');
@@ -3610,7 +3917,7 @@ function initCharts(L){
   bar.setOption({
     grid:{ left:2, right:36, top:8, bottom:2, containLabel:true },
     tooltip:{ trigger:'axis', axisPointer:{ type:'shadow' },
-      formatter: function(p){ return p[0].name + '：' + p[0].value + ' 亿条'; } },
+      formatter: function(p){ return p[0].name + '：' + fmtWan(p[0].value) + ' 亿条'; } },
     xAxis:{ type:'value', splitLine:{ lineStyle:{ color:'#F1F5FB' } }, axisLabel:{ color:'#A8B6C8', fontSize:9 } },
     yAxis:{ type:'category', data:top.map(function(u){ return u.n; }),
       axisLine:{ show:false }, axisTick:{ show:false }, axisLabel:{ color:'#6E8299', fontSize:9.5 } },
@@ -3619,14 +3926,14 @@ function initCharts(L){
       itemStyle:{ borderRadius:[0,4,4,0],
         color:new echarts.graphic.LinearGradient(0,0,1,0,[
           { offset:0, color:'#A9CBF0' }, { offset:1, color:'#1677FF' }]) },
-      label:{ show:true, position:'right', color:'#3E6C9E', fontSize:9, formatter:'{c}' }
+      label:{ show:true, position:'right', color:'#3E6C9E', fontSize:9, formatter:function(p){ return fmtWan(p.value); } }
     }]
   });
 
   const pie = echarts.init(pieEl);
   pie.setOption({
     color: palette,
-    tooltip:{ trigger:'item', formatter:'{b}：{c} ' + L.chart.unit + '（{d}%）' },
+    tooltip:{ trigger:'item', formatter:function(p){ return p.name + '：' + fmtWan(p.value) + ' ' + L.chart.unit + '（' + Number(p.percent).toFixed(2) + '%）'; } },
     legend:{ bottom:0, left:'center', itemWidth:7, itemHeight:7, icon:'circle', itemGap:8,
       textStyle:{ color:'#7C8EA6', fontSize:9.5 } },
     series:[{
@@ -3644,8 +3951,8 @@ function fallbackChart(el, c){
   const max = Math.max.apply(null, c.val);
   el.innerHTML = '<div class="chart-fb">' + c.cat.map(function(n, i){
     return '<div class="fbrow"><div class="fbt"><span>' + n + '</span><b class="num">'
-      + c.val[i] + '</b></div>'
-      + '<div class="fbbar"><i style="width:' + (c.val[i] / max * 100).toFixed(1) + '%"></i></div></div>';
+      + fmtWan(c.val[i]) + '</b></div>'
+      + '<div class="fbbar"><i style="width:' + (c.val[i] / max * 100).toFixed(2) + '%"></i></div></div>';
   }).join('') + '</div>';
 }
 
@@ -3656,7 +3963,7 @@ function unitCard(u){
     + '<div class="um">'
     +   '<div><div class="k">数据目录</div><div class="v num">' + u.d + '<em>条</em></div></div>'
     +   '<div><div class="k">已接入表</div><div class="v num">' + u.t + '<em>张</em></div></div>'
-    +   '<div><div class="k">接入数据量</div><div class="v num">' + u.v + '<em>亿条</em></div></div>'
+    +   '<div><div class="k">接入数据量</div><div class="v num">' + fmtWan(u.v) + '<em>亿条</em></div></div>'
     +   '<div><div class="k">数据项</div><div class="v num">' + u.f + '<em>项</em></div></div>'
     + '</div></div>';
 }
@@ -3693,10 +4000,10 @@ function wayMatch(way, fw){
 function fmtCount(n){
   n = Number(n) || 0;
   if (n >= 1e8) return { v:(n / 1e8).toFixed(2), u:'亿条' };
-  if (n >= 1e4) return { v:(n / 1e4).toFixed(1), u:'万条' };
+  if (n >= 1e4) return { v:(n / 1e4).toFixed(2), u:'万条' };
   return { v: Math.round(n).toLocaleString('en-US'), u:'条' };
 }
-function volPair(u){ return (u && u.raw != null) ? fmtCount(u.raw) : { v:(u ? u.v : ''), u:'亿条' }; }
+function volPair(u){ return (u && u.raw != null) ? fmtCount(u.raw) : { v:(u ? fmtWan(u.v) : ''), u:'亿条' }; }
 function recPair(t){ return (t && t[8] != null) ? fmtCount(t[8]) : { v:String(t[2]).replace('万', ''), u:'万' }; }
 const RULE_TYPES = ['唯一性','规范性','一致性','完整性','时效性','准确性'];
 const RULE_VERB = ['唯一性','格式规范性','一致性','非空','时效性','准确性'];
@@ -3780,9 +4087,14 @@ function ruleFieldByTable(L){
 function buildTargets(L){
   const subs = SUBTABLES[L.key] || [];
   return subs.map(function(s, i){
-    return [s.n, s.u, s.r + '万', s.fields.length,
+    return [s.n, s.u, (s.raw != null ? (s.raw / 1e4).toFixed(2) + '万' : '—'), s.fields.length,
       '2026-12-03 ' + pad(2 + (i % 3)) + ':' + pad((12 + i * 5) % 60), s.freq, s.src, s.desc || '',
       s.raw != null ? s.raw : null];
+  }).sort(function(a, b){
+    if (a[8] == null && b[8] == null) return 0;
+    if (a[8] == null) return 1;
+    if (b[8] == null) return -1;
+    return b[8] - a[8];
   });
 }
 
@@ -3807,7 +4119,7 @@ function paintUnits(L){
     if (kw && u.n.indexOf(kw) < 0) return false;
     if (!wayMatch(way, fw)) return false;
     return true;
-  });
+  }).sort(function(a, b){ return (parseFloat(b.v) || 0) - (parseFloat(a.v) || 0); });
   const per = 5;
   const pages = Math.max(1, Math.ceil(list.length / per));
   if (govState.page > pages) govState.page = pages;
@@ -3962,7 +4274,7 @@ function buildQuality(L){
     const dirty = (v - good) * 10000;
     vol += v; ok += good; bad += dirty;
     return { u:s.u, dir:String(s.src).replace(/\s+/g, ''), ok:good, bad:dirty, rate:rate };
-  });
+  }).sort(function(a, b){ return (b.ok * 10000 + b.bad) - (a.ok * 10000 + a.bad); });
   return { rows: rows, vol: vol, ok: ok, bad: bad, rate: vol ? ok / vol * 100 : 0 };
 }
 
@@ -3981,7 +4293,7 @@ function paintRes(L){
       + '<td class="dir" title="' + r.dir + '">' + r.dir + '</td>'
       + '<td class="num">' + fmtWan(r.ok) + '</td>'
       + '<td class="num">' + Math.round(r.bad).toLocaleString('en-US') + '</td>'
-      + '<td class="num">' + r.rate.toFixed(1) + '%</td></tr>';
+      + '<td class="num">' + fmtQualityRate(r.rate) + (r.rate == null ? '' : '%') + '</td></tr>';
   }).join('');
   body.innerHTML = html || '<tr><td colspan="5"><div class="empty">暂无可展示的数源部门与数据目录</div></td></tr>';
   if (pager) pager.innerHTML = govPager('res', govState.rspage, pages, all.length, per);
@@ -4012,7 +4324,7 @@ function renderGovern(L){
     return Object.keys(seen).length;
   })();
   const ruleTabN = ruleTableCount(L);
-  const avgPerTable = ruleTabN ? (govCache.rules.length / ruleTabN).toFixed(1) : '0.0';
+  const avgPerTable = ruleTabN ? (govCache.rules.length / ruleTabN).toFixed(2) : '0.00';
   const rcnt = {};
   RULE_TYPES.forEach(function(t){ rcnt[t] = 0; });
   govCache.rules.forEach(function(r){ if (rcnt[r[1]] !== undefined) rcnt[r[1]] += 1; });
@@ -4112,7 +4424,7 @@ function renderGovern(L){
     +   '<div class="res-top">'
     +     '<div class="qcm"><span class="ql">高质量数据量</span><span class="qv num lkval" data-lk="qualityok" data-lib="' + L.key + '" data-panel="mid" title="点击查看明细">' + _okv.v + '<em>' + _okv.u + '</em></span></div>'
     +     '<div class="qcm"><span class="ql">检出问题数据条数</span><span class="qv num lkval" data-lk="qualitybad" data-lib="' + L.key + '" data-panel="mid" title="点击查看明细">' + _badv.v + '<em>' + _badv.u + '</em></span></div>'
-    +     '<div class="qcm"><span class="ql">表平均达标率</span><span class="qv num lkval" data-lk="qualityrate" data-lib="' + L.key + '" data-panel="mid" title="点击查看明细">' + govCache.qual.rate.toFixed(1) + '<em>%</em></span></div>'
+    +     '<div class="qcm"><span class="ql">表平均达标率</span><span class="qv num lkval" data-lk="qualityrate" data-lib="' + L.key + '" data-panel="mid" title="点击查看明细">' + fmtQualityRate(govCache.qual.rate) + '<em>' + (govCache.qual.rate == null ? '' : '%') + '</em></span></div>'
     +   '</div>'
     +   '<div class="card-b tablewrap" style="padding:0">'
     +     '<table class="res-table"><thead><tr><th data-si="0">数源部门</th><th data-si="1">数据目录</th><th data-si="2">正常数据条数（万条）</th><th data-si="3">脏数据条数（条）</th><th data-si="4">质量率</th></tr></thead>'
@@ -4359,8 +4671,8 @@ function openApiDrawer(idx, fromScene, target){
     +   '<dt>数据项</dt><dd><b>' + fields.length + '</b><em>项</em></dd>'
     + '</dl></div>'
     + '<div class="dw-sec"><h4>成效数据</h4><dl class="dw-grid">'
-    +   '<dt>当日调用</dt><dd><b>' + a[3] + '</b><em>万次</em></dd>'
-    +   '<dt>年度调用</dt><dd><b>' + a[4] + '</b><em>万次</em></dd>'
+    +   '<dt>当日调用</dt><dd><b>' + fmtWan(a[3]) + '</b><em>万次</em></dd>'
+    +   '<dt>年度调用</dt><dd><b>' + fmtWan(a[4]) + '</b><em>万次</em></dd>'
     +   '<dt>调用单位</dt><dd><b>' + a[5] + '</b><em>个</em></dd>'
     + '</dl></div>'
     + '<div class="dw-sec"><h4>关联资源 · 数据项清单（' + fields.length + ' 项）</h4>' + fieldList(fields, false) + '</div>');
@@ -4412,7 +4724,7 @@ function openCatDrawer(libKey, unitIdx, catIdx, target){
     ? fieldList(fs, true)
     : '<div class="dw-empty">该目录暂未维护字段明细</div>';
   const subRows = subs.map(function(s){
-    const sp = s.raw != null ? fmtCount(s.raw) : { v:s.r, u:'万条' };
+    const sp = s.raw != null ? fmtCount(s.raw) : { v:s.r, u:s.r === '—' ? '' : '万条' };
     return '<div class="li"><span class="nm">' + s.n + '</span>'
       + '<span class="meta">' + sp.v + ' ' + sp.u + ' · ' + s.fields.length + ' 项</span></div>';
   }).join('');
@@ -4446,7 +4758,7 @@ function openSceneDrawer(idx, target){
   }).slice(0, 3);
   const apiRows = topApis.map(function(a){
     return '<div class="li link" data-api="' + base.indexOf(a) + '" data-fromscene="' + idx + '" title="点击查看接口详情"><span class="nm" title="' + a[0] + '">' + a[0] + '</span>'
-      + '<span class="meta">当日 ' + a[3] + ' 万次 · ' + a[6] + '</span><span class="arw">›</span></div>';
+      + '<span class="meta">当日 ' + fmtWan(a[3]) + ' 万次 · ' + a[6] + '</span><span class="arw">›</span></div>';
   }).join('');
   const units = L.units.slice().sort(function(a, b){ return parseFloat(b.v) - parseFloat(a.v); })
     .slice(0, Math.min(6, s.depts));
@@ -4458,7 +4770,7 @@ function openSceneDrawer(idx, target){
     +   '<dt>调用部门</dt><dd><b>' + s.depts + '</b><em>个</em></dd>'
     + '</dl></div>'
     + '<div class="dw-sec"><h4>成效数据</h4><dl class="dw-grid">'
-    +   '<dt>年度调用</dt><dd><b>' + s.year + '</b><em>万次</em></dd>'
+    +   '<dt>年度调用</dt><dd><b>' + fmtWan(s.year) + '</b><em>万次</em></dd>'
     +   '<dt>支撑成效</dt><dd>' + s.eff + '</dd>'
     + '</dl></div>'
     + '<div class="dw-sec"><h4>关联资源 · 共享接口（示例）</h4>' + (apiRows ? '<div class="dw-list">' + apiRows + '</div>' : '<div class="dw-empty">暂无关联接口</div>') + '</div>'
@@ -4555,9 +4867,10 @@ function buildMidSpec(kind, ctx){
   const C = function(t, a, w){ return { t:t, a:a || 'l', w:w }; };
 
   if (kind === 'dept'){
-    return { title:'数源部门清单', note:'共 ' + L.units.length + ' 家单位',
+    const list = L.units.slice().sort(function(a,b){ return parseFloat(b.v) - parseFloat(a.v); });
+    return { title:'数源部门清单', note:'共 ' + list.length + ' 家单位',
       cols:[C('序号','c','10%'),C('数源部门','l','90%')],
-      rows:L.units.map(function(u,i){ return { cells:[i+1, mEsc(u.n)], act:uAct(u) }; }) };
+      rows:list.map(function(u,i){ return { cells:[i+1, mEsc(u.n)], act:uAct(u) }; }) };
   }
   if (kind === 'accvol'){
     const list = L.units.slice().sort(function(a,b){ return parseFloat(b.v) - parseFloat(a.v); });
@@ -4588,25 +4901,25 @@ function buildMidSpec(kind, ctx){
       rows:list.map(function(x,i){ return { cells:[i+1, mEsc(x.u.n), fmtWan(x.gov)], act:uAct(x.u) }; }) };
   }
   if (kind === 'cats'){
-    const tax = TAXONOMY[k] || [];
-    return { title:'分类类别清单', note:'共 ' + tax.length + ' 个一级分类',
+    const tax = cs.rows || [];
+    return { title:'分类类别清单', note:'共 ' + tax.length + ' 个一级分类 · 按接入数据量降序',
       cols:[C('序号','c','8%'),C('分类','l','10%'),C('类目分类','l','18%'),C('包含类目','l','64%')],
       rows:tax.map(function(c,i){
-        const subs = c[2] ? c[2].map(function(s){ return s[0]; }).join('、') : '通用字段类';
-        return { cells:[i+1, c[0], mEsc(c[1]), mEsc(subs)], act:' class="link" data-lk="class" data-lib="' + k + '" data-code="' + c[0] + '"' };
+        return { cells:[i+1, c.code, mEsc(c.name), mEsc(c.cats)], act:' class="link" data-lk="class" data-lib="' + k + '" data-code="' + c.code + '"' };
       }) };
   }
   if (kind === 'calldept'){
-    const sc = SCENES[k] || [];
+    const sc = (SCENES[k] || []).slice().sort(function(a,b){ return (b.year || 0) - (a.year || 0); });
     return { title:'调用部门分布', note:'共 ' + L.share.depts + ' 个部门（场景口径）',
       cols:[C('序号','c','8%'),C('场景名称','l','56%'),C('调用部门(个)','r','16%'),C('年度调用(万次)','r','20%')],
       rows:sc.map(function(s,i){ return { cells:[i+1, mEsc(s.n), s.depts, fmtWan(s.year)],
         act:' class="link" data-lk="callrow" data-lib="' + k + '" data-i="' + sc.indexOf(s) + '"' }; }) };
   }
   if (kind === 'subs'){
-    return { title:'接口累计订阅清单', note:'共 ' + base.length + ' 个接口',
+    const list = base.slice().sort(function(a,b){ return parseFloat(b[4]) - parseFloat(a[4]); });
+    return { title:'接口累计订阅清单', note:'共 ' + list.length + ' 个接口',
       cols:[C('序号','c','8%'),C('接口名称','l','40%'),C('数源部门','l','22%'),C('提供方式','c','12%'),C('年度调用(万次)','r','18%')],
-      rows:base.map(function(a,i){ return { cells:[i+1, mEsc(a[0]), mEsc(a[6] || '—'), mEsc(a[2] || '库表'), fmtWan(a[4])], act:aAct(a) }; }) };
+      rows:list.map(function(a,i){ return { cells:[i+1, mEsc(a[0]), mEsc(a[6] || '—'), mEsc(a[2] || '库表'), fmtWan(a[4])], act:aAct(a) }; }) };
   }
   if (kind === 'daycall' || kind === 'yearcall'){
     const col = kind === 'daycall' ? 3 : 4;
@@ -4666,7 +4979,7 @@ function buildMidSpec(kind, ctx){
     const list = q.rows.slice().sort(function(a,b){ return (b[col] || 0) - (a[col] || 0); });
     const head = kind === 'qualityok' ? '高质量数据量(万条)' : (kind === 'qualitybad' ? '问题数据(条)' : '质量率(%)');
     const val = function(r){
-      return kind === 'qualityok' ? fmtWan(r.ok) : (kind === 'qualitybad' ? Math.round(r.bad).toLocaleString('en-US') : r.rate.toFixed(1));
+      return kind === 'qualityok' ? fmtWan(r.ok) : (kind === 'qualitybad' ? Math.round(r.bad).toLocaleString('en-US') : fmtQualityRate(r.rate));
     };
     return { title:kind === 'qualityok' ? '高质量数据量构成' : (kind === 'qualitybad' ? '检出问题数据条数构成' : '各表质量率分布'),
       note:'共 ' + list.length + ' 条记录',
@@ -4684,7 +4997,12 @@ function openLookup(kind, libKey, el){
   const base = APIS[k] || [];
   const cs = classStats(L);
   const q = (govCache.lib === k && govCache.qual) ? govCache.qual : buildQuality(L);
-  const dirList = Object.keys(DOC_FIELDS).filter(function(x){ return x.indexOf(k + '|') === 0; });
+  const dirVolume = {};
+  (cs.rows || []).forEach(function(row){
+    (row.dirs || []).forEach(function(x){ dirVolume[x.key] = Math.max(dirVolume[x.key] || 0, x.acc || 0); });
+  });
+  const dirList = Object.keys(DOC_FIELDS).filter(function(x){ return x.indexOf(k + '|') === 0; })
+    .sort(function(a,b){ return (dirVolume[b] || 0) - (dirVolume[a] || 0); });
   const dirRows = function(list, metaFn){
     return list.map(function(key){
       const p = key.split('|'), fs = DOC_FIELDS[key];
@@ -4717,7 +5035,8 @@ function openLookup(kind, libKey, el){
 
   if (kind === 'dept'){
     title = '数源部门清单';
-    body = lkSec('共 ' + L.units.length + ' 家单位', L.units.map(function(u){
+    const list = L.units.slice().sort(function(a,b){ return parseFloat(b.v) - parseFloat(a.v); });
+    body = lkSec('共 ' + list.length + ' 家单位', list.map(function(u){
       return { n:u.n, act:' data-lk="unit" data-lib="' + k + '" data-i="' + L.units.indexOf(u) + '"' };
     }));
   }
@@ -4755,15 +5074,14 @@ function openLookup(kind, libKey, el){
   }
   if (kind === 'cats'){
     title = '分类类别清单';
-    const tax = TAXONOMY[k] || [];
-    body = lkSec('共 ' + tax.length + ' 个一级分类', tax.map(function(c){
-      const subs = c[2] ? c[2].map(function(s){ return s[0]; }).join('、') : '通用字段类';
-      return { n:c[0] + ' ' + c[1], meta:subs, act:' data-lk="class" data-lib="' + k + '" data-code="' + c[0] + '"' };
+    const tax = cs.rows || [];
+    body = lkSec('共 ' + tax.length + ' 个一级分类 · 按接入数据量降序', tax.map(function(c){
+      return { n:c.code + ' ' + c.name, meta:c.cats, act:' data-lk="class" data-lib="' + k + '" data-code="' + c.code + '"' };
     }));
   }
   if (kind === 'calldept'){
     title = '调用部门分布';
-    const sc = SCENES[k] || [];
+    const sc = (SCENES[k] || []).slice().sort(function(a,b){ return (b.year || 0) - (a.year || 0); });
     body = lkSec('共 ' + L.share.depts + ' 个部门（场景口径）', sc.map(function(s){
       return { n:s.n, meta:s.depts + ' 个部门 · 年度 ' + fmtWan(s.year) + ' 万次',
         act:' data-lk="callrow" data-lib="' + k + '" data-i="' + sc.indexOf(s) + '"' };
@@ -4771,7 +5089,8 @@ function openLookup(kind, libKey, el){
   }
   if (kind === 'subs'){
     title = '接口累计订阅清单';
-    body = lkSec('共 ' + base.length + ' 个接口', apiRows(base));
+    const list = base.slice().sort(function(a,b){ return parseFloat(b[4]) - parseFloat(a[4]); });
+    body = lkSec('共 ' + list.length + ' 个接口', apiRows(list));
   }
   if (kind === 'daycall' || kind === 'yearcall'){
     title = kind === 'daycall' ? '当日调用明细' : '年度调用明细';
@@ -4817,7 +5136,7 @@ function openLookup(kind, libKey, el){
       const list = row.dirs.slice().sort(function(a, b){ return (b[col] || 0) - (a[col] || 0); });
       body = lkSec('共 ' + list.length + ' 条目录', list.map(function(x){
         const v = kind === 'classitems' ? x.fields.length : x[col];
-        return { n:x.dir, meta:x.unit + ' · ' + fmtWan(v, kind === 'classitems' ? 0 : 1) + (kind === 'classitems' ? ' 项字段' : ' 万条'),
+        return { n:x.dir, meta:x.unit + ' · ' + fmtWan(v, kind === 'classitems' ? 0 : 2) + (kind === 'classitems' ? ' 项字段' : ' 万条'),
           act:' data-lk="dir" data-lib="' + k + '" data-key="' + x.key + '"' };
       }));
     }
@@ -4851,7 +5170,7 @@ function openLookup(kind, libKey, el){
     const list = q.rows.slice().sort(function(a, b){ return (b[col] || 0) - (a[col] || 0); });
     body = lkSec('共 ' + list.length + ' 条记录', list.map(function(r){
       const meta = kind === 'qualityok' ? fmtWan(r.ok) + ' 万条 · ' + r.u
-        : (kind === 'qualitybad' ? Math.round(r.bad).toLocaleString('en-US') + ' 条 · ' + r.u : r.rate.toFixed(1) + '% · ' + r.u);
+        : (kind === 'qualitybad' ? Math.round(r.bad).toLocaleString('en-US') + ' 条 · ' + r.u : fmtQualityRate(r.rate) + (r.rate == null ? '' : '%') + ' · ' + r.u);
       return { n:r.dir, meta:meta, act:' data-lk="resrow" data-lib="' + k + '" data-i="' + q.rows.indexOf(r) + '"' };
     }));
   }
@@ -4865,7 +5184,7 @@ function openLookup(kind, libKey, el){
       +   '<dt>数据目录</dt><dd>' + r.dir + '</dd>'
       +   '<dt>正常数据量</dt><dd><b>' + fmtWan(r.ok) + '</b><em>万条</em></dd>'
       +   '<dt>脏数据条数</dt><dd><b>' + Math.round(r.bad).toLocaleString('en-US') + '</b><em>条</em></dd>'
-      +   '<dt>质量率</dt><dd><b>' + r.rate.toFixed(1) + '</b><em>%</em></dd>'
+      +   '<dt>质量率</dt><dd><b>' + fmtQualityRate(r.rate) + '</b><em>' + (r.rate == null ? '' : '%') + '</em></dd>'
       + '</dl></div>');
     return;
   }
